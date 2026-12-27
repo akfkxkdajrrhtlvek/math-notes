@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>전공책 정리 노트</title>
 <meta name="claude:search" content="A Korean notebook app for studying mathematics textbooks. A person makes a notebook per subject, adds chapters, sections inside them, and pages typed as definition, theorem, example, exercise and so on, numbered automatically like 1.2.3. Pages are written in LaTeX with a live preview, equations can be drawn as curves or surfaces that turn when dragged, and shown in a typeset textbook style; a notebook can be copied as a .tex file and its compiled PDF read inside the app; has search, reordering and spaced review like flashcards. Yellow and black textbook-cover look with nested frames.">
-<meta name="theme-color" content="#ffd21f">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17150c" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -360,7 +361,7 @@ const lum=c=>{const[r,g,b]=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/2
 const PALE=[['연노랑','#fff0b3'],['연주황','#ffe0c2'],['연분홍','#fbdde6'],['연보라','#e6ddf6'],['하늘','#d8ebfa'],['민트','#d3eeea'],['연초록','#deeed7'],['연회색','#e9e7e0'],['흰색','#ffffff'],['남색','#27427c'],['검정','#26231b']];
 // tint: the search box on the home screen (srch) and the block of sections (blk), which a 장 can set for itself
 const tint=(k,c,e=document.documentElement)=>{const R=e.style;c=okc(c);c?(R.setProperty('--'+k,c),R.setProperty('--on'+k,on(c))):(R.removeProperty('--'+k),R.removeProperty('--on'+k))};
-function paint(c){c=okc(c);const R=document.documentElement.style,set=(k,v)=>v?R.setProperty(k,v):R.removeProperty(k),dark=c&&on(c)==='#ffffff';set('--top',c);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=c||'#ffd21f';set('--on',c&&on(c));set('--under',dark?c:'');set('--mark',!c?'':lum(c)>.6?`color-mix(in srgb,${c} 70%,#17150c)`:lum(c)<.12?`light-dark(${c},color-mix(in srgb,${c} 45%,#fff))`:c)}
+function paint(c){c=okc(c);const R=document.documentElement.style,set=(k,v)=>v?R.setProperty(k,v):R.removeProperty(k),dark=c&&on(c)==='#ffffff';set('--top',c);set('--on',c&&on(c));set('--under',dark?c:'');set('--mark',!c?'':lum(c)>.6?`color-mix(in srgb,${c} 70%,#17150c)`:lum(c)<.12?`light-dark(${c},color-mix(in srgb,${c} 45%,#fff))`:c)}
 const tints=()=>{const b=nav.v==='home'?null:bookOf(N[nav.id]?nav.id:fresh?.p);tint('blk',N[b]?.blk);for(const k of['srch','inp','foc'])tint(k,N.settings?.[k])};
 const here=()=>{const b=nav.v==='home'?null:bookOf(N[nav.id]?nav.id:fresh?.p);return N[b]?okc(N[b].bar)||N[b].col:N.settings?.bar};
 function swatches(id,field,same,pal=PAL){
