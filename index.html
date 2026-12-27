@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>전공책 정리 노트</title>
+<meta name="claude:search" content="A Korean notebook app for studying mathematics textbooks. A person makes a notebook per subject, adds chapters, sections inside them, and pages typed as definition, theorem, example, exercise and so on, numbered automatically like 1.2.3. Pages are written in LaTeX with a live preview, equations can be drawn as curves or surfaces that turn when dragged, and shown in a typeset textbook style; a notebook can be copied as a .tex file and its compiled PDF read inside the app; has search, reordering and spaced review like flashcards. Yellow and black textbook-cover look with nested frames.">
+<meta name="theme-color" content="#ffd21f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="전공 노트">
+<script src="firebase-config.js"></script>
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Nanum+Myeongjo:wght@400;700&display=swap">
+<link rel="stylesheet" crossorigin href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17150c);--ink:light-dark(#17150c,#f6f1dc);--soft:light-dark(#5d5846,#b9b192);--line:light-dark(#d9d4c0,#443f2b);--top:light-dark(#ffd21f,#d9ab00);--on:#17150c;--mark:var(--top);--field:light-dark(#fffbe8,#221f13);--hot:light-dark(#b3261e,#ff8a7d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--ink);border-radius:6px;background:none;font-weight:600;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg)}
+button.quiet{border-color:transparent;padding-inline:8px;color:var(--soft)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--foc,#2f6fed);outline-offset:2px}
+input,textarea,select{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--inp,var(--field));color:var(--oninp,inherit)}
+textarea{resize:vertical;line-height:1.6}
+::placeholder{color:var(--oninp,var(--soft));opacity:.75}
+.wrap{max-width:820px;margin:auto;padding-inline:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.bar{justify-content:space-between}
+.small{font-size:14px;color:var(--soft)}
+/* KaTeX_Main is Computer Modern, LaTeX's own face; Korean falls to a Myeongjo. No fake slant on Hangul. */
+.tex,h1,h2,.shelf b,.num{font-family:KaTeX_Main,"Latin Modern Roman","Nanum Myeongjo",AppleMyungjo,Batang,serif;font-synthesis:weight}
+.thm{font-size:18px;line-height:1.75;margin:0 0 14px}.thm.it{font-style:italic}.thm.it em{font-style:normal}.thm.it .katex .text{font-style:italic}
+.thm b.hd,.thm em.hd,.thm .nm{font-style:normal}.thm .hd{margin-inline-end:.5em}
+.tex .par{display:block;height:.7em}.tex .dm{display:block;overflow-x:auto;overflow-y:hidden;padding:2px 0;font-style:normal}
+.tex .katex{font-size:1.08em}.tex .katex-display{margin:.6em 0}
+.tex ul,.tex ol{margin:.4em 0;padding-inline-start:1.8em}.tex code{font-family:KaTeX_Typewriter,monospace}
+.fig{display:block;font-family:KaTeX_Main,KaTeX_Math,"Latin Modern Roman","Nanum Myeongjo",AppleMyungjo,Batang,serif;margin:.5em 0;text-align:center;font-style:normal;caret-color:light-dark(#c2261c,#ff7a6b)}.fig canvas{width:100%;max-width:360px;height:auto;vertical-align:top}
+.fig label{display:grid;grid-template-columns:5.2em minmax(0,1fr);align-items:center;width:min(100%,340px);margin:0 auto;font-size:16px;text-align:start}.fig label input{width:100%;margin:0;min-height:36px;padding:0;accent-color:var(--ink)}.fig .small{display:block;font-family:inherit}.fig .var{font-family:KaTeX_Math,KaTeX_Main,serif;font-style:italic;font-size:1.1em}
+.fig{--curve:light-dark(#c2261c,#ff7a6b)}.fig .leg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;font-size:15px;color:inherit}.leg span{display:inline-flex;align-items:center;gap:7px}.leg i{width:18px;height:3px;border-radius:2px}
+.fig .turn{cursor:grab;touch-action:pan-y}.fig .turn:active{cursor:grabbing}.fig.no{font-size:15px;color:var(--hot);text-align:start}
+.tex b,.tex b .katex{font-weight:700}
+.tex .ref{color:inherit;text-decoration:underline 2px var(--mark);text-underline-offset:4px;cursor:pointer}.tex a.ref:hover{background:var(--field)}.tex .miss{text-decoration:underline dotted var(--hot);cursor:default}
+.tex .qed{float:inline-end;font-style:normal}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:var(--on);padding-block:20px 22px}
+header h1{margin:0 0 4px;font-size:clamp(30px,7.5vw,44px);line-height:1.12;font-weight:700}
+header p{margin:0 0 16px}
+header button{border-color:var(--on)}
+header button.main{background:var(--on);color:var(--under,#fff)}
+#up{border:0;padding:0;min-height:36px;text-align:start}
+</style>
+<header id="head"><div class="wrap">
+<button id="up" hidden></button>
+<h1 id="ht">전공책 정리 노트</h1>
+<p id="hp">배울 분야마다 노트를 하나씩 만드세요.</p>
+<div class="row" id="hb"></div>
+</div></header>
+<main class="wrap">
+<style>
+#page{padding-block:18px 80px}
+#q{margin-bottom:12px;background:var(--srch,var(--inp,var(--field)));color:var(--onsrch,var(--oninp,inherit))}#q::placeholder{color:var(--onsrch,var(--oninp,var(--soft)));opacity:.72}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
+.shelf button{min-height:128px;display:flex;flex-direction:column;justify-content:space-between;text-align:start;padding:14px;font-weight:400;background:var(--field)}
+.shelf b{font-size:21px;line-height:1.25}
+.frame{border:1.5px solid var(--ink);border-radius:6px;margin-bottom:16px;padding:6px 14px 12px}
+.frame h2{margin:0;font-size:20px;line-height:1.35;flex:1}
+.frame .in{border:1px solid var(--line);border-radius:4px;background:var(--blk,var(--field));color:var(--onblk,inherit);margin:4px 0 8px}.in .small{color:var(--onblk,var(--soft))}
+.in button{display:flex;gap:10px;width:100%;border:0;border-radius:0;text-align:start;font-weight:400}
+.in button+button{border-top:1px solid var(--line)}
+.in button span:nth-child(2){flex:1}
+.num{font-weight:700;font-variant-numeric:tabular-nums}
+.rows{border-top:1.5px solid var(--ink);margin-bottom:22px}
+.rows>button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:start;font-weight:400;padding:12px 0;font-size:17px}
+.rows>button>.tex{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.rows b{margin-inline-end:.5em}
+.paper{padding:26px 0 18px;cursor:default}.paper+.paper{border-top:1px solid var(--line)}
+.pg{display:block;width:100%;height:auto;margin:0 0 14px;border:1px solid var(--line);background:#fff}.how{border-top:1.5px solid var(--ink);padding-top:12px;margin-top:8px}.how h2{margin:0;font-size:20px}.how p{margin:4px 0 8px}
+.book h1{text-align:center;font-size:30px;margin:10px 0 20px}.book h2{font-size:25px;margin:34px 0 6px}.book h3{font:700 20px KaTeX_Main,"Nanum Myeongjo",serif;margin:22px 0 0}.book .paper{border:0;padding:12px 0 0}
+@media print{:root{color-scheme:light!important}header,#toast,.fig label,.fig>.small:not(.leg){display:none!important}#page{padding:0}.wrap{max-width:none;padding:0}.fig,.leg i{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.fig canvas{max-width:75mm}.book h1{margin-top:0}.book h2,.book h3{break-after:avoid}.tex .ref{text-decoration:none}body{background:#fff}}
+.empty h2{margin:14px 0 4px;font-size:22px}.empty p{margin:0 0 14px}
+#kinds{padding-top:14px;border-top:1.5px solid var(--ink)}#kinds p{margin:0 0 8px;font-weight:600}
+</style>
+<section id="page"><div class="empty"><h2 id="eh">불러오는 중</h2><p id="ep"></p></div></section>
+<style>
+#edit{padding-block:14px 90px}
+#edit label{display:block;margin-top:16px;font-weight:600}
+#edit label>*{margin-top:6px;font-weight:400}
+#edit h2{margin:14px 0 0;font-size:26px}
+#keys{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;margin:10px -16px 0;padding:8px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+#keys button{flex:none;min-width:44px;padding:4px 10px;border-color:var(--line);font-weight:400;font-size:18px}
+#eacts{margin-top:20px}
+[data-cm]{margin-top:8px}
+</style>
+<section id="edit" hidden>
+<div class="row bar"><span class="small" id="state" role="status"></span><button class="main" id="done">완료</button></div>
+<h2 id="enum"></h2>
+<div id="keys" aria-label="수학 기호"></div>
+<label for="f-type">종류<select id="f-type"></select></label>
+<label for="f-t">이름<input type="text" id="f-t" placeholder="예: Regular curve (없으면 비워 두세요)"></label>
+<label for="f-body">내용<textarea id="f-body" rows="6"></textarea></label>
+<label for="f-ex" id="exl"><span id="exn"></span><textarea id="f-ex" rows="5"></textarea></label>
+<div id="pv" aria-label="미리보기"></div>
+<button type="button" class="quiet" data-cm>명령어 모음</button>
+<div class="row" id="eacts"><button id="iup">위로</button><button id="idn">아래로</button><button id="idel">삭제</button></div>
+</section>
+<style>
+#rev{padding-block:14px 80px}#rev h3{font-size:24px;line-height:1.4;margin:18px 0 10px}
+#cover{margin-top:22px;padding:20px 16px;background:var(--top);color:var(--on);border-radius:6px}
+#cover p{margin:0 0 14px}#cover button{background:var(--on);color:var(--under,#fff);border-color:var(--on)}#rate{margin-top:26px}
+</style>
+<section id="rev" hidden>
+<div class="row bar"><button id="rx">그만하기</button><span class="small" id="left"></span></div>
+<p class="small" id="rw"></p><div id="rf"></div>
+<div id="cover"><p id="cp"></p><button id="show">확인하기</button></div>
+<div id="rb"></div>
+<div class="row" id="rate"><button id="bad">가물가물해요</button><button class="main" id="good">기억나요</button></div>
+</section>
+</main>
+<style>
+dialog{width:min(440px,calc(100vw - 32px));border:1.5px solid var(--ink);border-radius:8px;padding:20px;background:var(--bg);color:var(--ink)}
+#dcol p{margin:16px 0 6px;font-weight:600}.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button,.sw label{width:44px;height:44px;min-height:0;padding:0;margin:0;border:1px solid var(--line);border-radius:50%;position:relative}.sw [aria-checked=true]{outline:3px solid var(--ink);outline-offset:2px}
+.sw .word{width:auto;padding:0 14px;border-radius:22px;font-size:15px}.sw label{display:grid;place-items:center;font-size:24px;font-weight:400;line-height:1;cursor:pointer}.sw input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}.sw label:focus-within{outline:3px solid #2f6fed;outline-offset:2px}
+#df .stick{position:sticky;bottom:-20px;background:var(--bg);padding-block:10px;margin-bottom:-10px;z-index:1}#dlg{max-height:90vh}
+dialog::backdrop{background:#17150c99}
+dialog label{display:block;font-size:20px;font-weight:700;margin-bottom:10px}
+dialog .row{margin-top:14px}dialog .bk{margin-top:0}#dmore{border-top:1px solid var(--line);padding-top:14px}
+#toast{position:fixed;inset:auto 16px 20px;max-width:480px;margin:auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-radius:6px;background:var(--ink);color:var(--bg)}
+#toast button{border-color:currentColor}
+</style>
+<dialog id="dlg"><form id="df"><label for="dt" id="dl"></label><input type="text" id="dt" autocomplete="off"><div id="dcol"><div id="dc1"><p>노트 색</p><div class="sw" id="s-col" role="radiogroup" aria-label="노트 색"></div></div><p id="dc2">위쪽 창 색</p><div class="sw" id="s-bar" role="radiogroup" aria-label="위쪽 창 색"></div><p id="dc3"></p><div class="sw" id="s-in" role="radiogroup" aria-labelledby="dc3"></div><div id="dset"><p id="dc4">글 쓰는 칸 색</p><div class="sw" id="s-inp" role="radiogroup" aria-labelledby="dc4"></div><p id="dc5">쓰고 있는 칸의 테두리 색</p><div class="sw" id="s-foc" role="radiogroup" aria-labelledby="dc5"></div><p>백업</p><div class="row bk"><button type="button" id="bout">노트 전체 복사</button><button type="button" id="bin">붙여넣어 가져오기</button></div><div id="acct" hidden><p>계정</p><div class="row bk"><span class="small" id="who"></span><button type="button" id="lout">로그아웃</button></div></div></div></div>
+<div class="row stick"><button class="main" type="submit">저장</button><button type="button" id="dx">취소</button></div>
+<div class="row" id="dmore"><button type="button" id="dup">위로</button><button type="button" id="ddn">아래로</button><button type="button" id="ddel">삭제</button></div></form></dialog>
+<style>
+#cm{width:min(680px,calc(100vw - 24px));padding:0;max-height:88vh}#cm header{position:sticky;top:0;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}#cm h2{margin:0;font-size:22px}
+#cl{padding:4px 20px 20px}#cl h3{margin:20px 0 2px;font-size:18px}#cl p{margin:0 0 6px}#cl button{display:block;width:100%;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0;text-align:start;font-weight:400}
+#cl code{display:block;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}#cl span{font-size:14px;color:var(--soft)}
+</style>
+<dialog id="cm" aria-label="명령어 모음"><header><h2>명령어 모음</h2><button type="button" id="cx">닫기</button></header><div id="cl"></div></dialog>
+<style>
+#pk,#mk{width:min(620px,calc(100vw - 24px));max-height:84vh;padding:18px 20px}#pk .small,#mk .small{margin:0 0 10px}#pk summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}#mk h2{margin:0 0 10px;font-size:22px}#ml{margin:12px 0 0}#ml .tex b{margin-inline-end:.4em}
+</style>
+<dialog id="pk" aria-label="언급한 내용"><p class="small" id="pw"></p><div id="pc"></div><div class="row"><button type="button" class="main" id="pz">닫기</button><button type="button" id="pr">← 뒤로</button><button type="button" id="pg">이 페이지로 가기</button></div></dialog>
+<dialog id="mk"><h2>어느 페이지를 언급할까요?</h2><input type="search" id="mq" placeholder="이름이나 내용으로 찾기" aria-label="페이지 찾기"><div class="rows" id="ml"></div><div class="row"><button type="button" id="mx">취소</button></div></dialog>
+<dialog id="im"><h2 style="margin:0 0 6px;font-size:22px">노트 가져오기</h2><p class="small" style="margin:0 0 10px">"노트 전체 복사"로 복사한 내용을 붙여넣으세요. 지금 있는 노트는 지워지지 않아요.</p><textarea id="it" rows="6" aria-label="백업 내용"></textarea><p class="small" id="ie" role="status"></p><div class="row"><button type="button" class="main" id="ig">가져오기</button><button type="button" id="ix">취소</button></div></dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">되돌리기</button></div>
+
+<script defer crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="plot.js"></script>
+<script>
+{
+// Every node is one document: k = b(노트) > c(장) > s(절) > i(페이지), p = parent id, o = order, t = name.
+const $=i=>document.getElementById(i);
+const TYPES={정의:['내 말로 풀면','예: 모든 $t$에서 $\\alpha\'(t)\\neq 0$인 미분가능한 곡선'],정리:['증명','가정과 결론을 빠짐없이'],보조정리:['증명','가정과 결론을 빠짐없이'],명제:['증명','가정과 결론을 빠짐없이'],따름정리:['증명','어느 정리에서 나오는지도 함께'],예:['왜 그런지','정의나 정리에 맞는 구체적인 예'],반례:['왜 안 되는지','어떤 조건이 깨지는지'],참고:['','기억해 둘 점'],문제:['풀이','문제 내용'],질문:['알게 된 답','아직 이해 안 되는 것']};
+const PROVE=['정리','보조정리','명제','따름정리','문제','질문'],LV={b:'노트',c:'장',s:'절'};
+const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const h=(tag,p,...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids.filter(x=>x!=null&&x!==''));return e};
+let col=null,N={},nav={v:'home',id:null},cur=null,fresh=null,queue=[],loaded=false,timer,tt,undo,ask=null,find='',last=$('f-body');
+const busy={},dirty={},KEY='mathnote-draft';
+const drafts=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+const setDraft=(id,v)=>{try{const d=drafts();if(v)d[id]=v;else delete d[id];localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
+const toast=(m,fn)=>{clearTimeout(tt);$('toast').firstElementChild.textContent=m;undo=fn;$('undo').hidden=!fn;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,fn?8000:3000)};
+
+async function save(id){
+  dirty[id]=true;
+  if(!col||busy[id])return;
+  busy[id]=true;
+  try{
+    while(dirty[id]){dirty[id]=false;if(N[id])await col(id).set({...N[id]});else await col(id).delete()}
+    setDraft(id);if(cur===id)$('state').textContent='저장됨';
+  }catch{dirty[id]=true;if(cur===id)$('state').textContent='저장 실패';toast('저장하지 못했어요. 잠시 뒤 다시 시도할게요.');setTimeout(()=>save(id),8000)}
+  finally{busy[id]=false}
+}
+const put=(id,v)=>{N[id]={...N[id],...v,upd:Date.now()};setDraft(id,N[id]);save(id)};
+const kids=p=>Object.keys(N).filter(i=>N[i].p===p&&N[i].k).sort((a,b)=>N[a].o-N[b].o||(a<b?-1:1));
+const books=()=>Object.keys(N).filter(i=>N[i].k==='b').sort((a,b)=>N[a].o-N[b].o);
+const sibs=id=>N[id].k==='b'?books():kids(N[id].p);
+const nextO=l=>l.length?N[l[l.length-1]].o+1:1;
+const tree=id=>[id,...kids(id).flatMap(tree)];
+const items=id=>tree(id).filter(i=>N[i].k==='i');
+const num=id=>{const n=N[id];return!n||n.k==='b'?'':[num(n.p),kids(n.p).indexOf(id)+1].filter(Boolean).join('.')};
+const bookOf=id=>{while(N[id]&&N[id].k!=='b')id=N[id].p;return id};
+function move(id,d){const l=sibs(id),i=l.indexOf(id),j=i+d;if(j<0||j>=l.length)return;[l[i],l[j]]=[l[j],l[i]];l.forEach((x,k)=>{if(N[x].o!==k+1)put(x,{o:k+1})})}
+function remove(id){const old=tree(id).map(i=>[i,N[i]]),name=N[id].k==='i'?N[id].type:LV[N[id].k];old.forEach(([i])=>{delete N[i];setDraft(i);save(i)});
+  toast((old.length>1?`안의 내용까지 ${eul(name)}`:eul(name))+' 삭제했어요.',()=>{old.forEach(([i,n])=>{N[i]=n;put(i,{})});render()})}
+
+const MAC={'\\R':'\\mathbb{R}','\\C':'\\mathbb{C}','\\Q':'\\mathbb{Q}','\\Z':'\\mathbb{Z}','\\N':'\\mathbb{N}'};
+// Words typed inside math would be set letter by letter (f f), so they become \text{}; commands and their names stay.
+const WORDS=/\\\\|\\begin\s*\{[^{}]*\}(?:\s*\{[^{}]*\})?|\\(?:end|label|ref|tag|text[a-z]*|math[a-z]+|operatorname\*?|mbox|color|boldsymbol)\s*\{[^{}]*\}|\\[A-Za-z]+|(?:[A-Za-z]{2,}[~\s]+)*[A-Za-z]{4,}(?:[~\s]+[A-Za-z]{2,}(?![A-Za-z]))*/g;
+let bold=0; // above 0 while inside \textbf{}, so the math in it is bold too
+const words=s=>s.replace(WORDS,m=>m[0]==='\\'?m:(bold?'\\textbf{':'\\text{')+m.replace(/[~\s]+/g,' ')+'}');
+const heavy=x=>bold?'\\boldsymbol{'+x+'}':x;
+// Words at either end of an inline formula go back to the sentence, so long terms can break across lines.
+function peel(src){
+  let x=words(src.trim()),m;const a=[],z=[];
+  while(m=/^\\text(bf)?\{([^{}]*)\}([~\s]*)/.exec(x)){a.push([m[1]?'b':'',m[2]+(m[3]&&x.length>m[0].length?' ':'')]);x=x.slice(m[0].length)}
+  while(m=/([~\s]*)\\text(bf)?\{([^{}]*)\}$/.exec(x)){z.unshift([m[2]?'b':'',(m[1]?' ':'')+m[3]]);x=x.slice(0,m.index)}
+  return[...a,...(x.trim()?[['$',x.trim()]]:[]),...z];
+}
+function mth(src,d){const e=h(d?'div':'span',{className:d?'dm':''});try{if(!window.katex)throw 0;katex.render(d?words(src):heavy(words(src)),e,{displayMode:d,throwOnError:false,macros:{...MAC}})}catch{e.textContent=d?'\\['+src+'\\]':'$'+src+'$'}return e}
+const seek=(s,t,i)=>{for(;(i=s.indexOf(t,i))>=0;i+=t.length){let k=i;while(s[k-1]==='\\')k--;if((i-k)%2===0)return i}return -1};
+const brace=(s,i)=>{for(let d=1;i<s.length;i++){if(s[i]==='\\')i++;else if(s[i]==='{')d++;else if(s[i]==='}'&&!--d)return i}return -1};
+const envEnd=(s,n,i)=>{const re=/\\(begin|end)\{([a-zA-Z]+\*?)\}/g;re.lastIndex=i;for(let d=1,m;m=re.exec(s);)if(m[2]===n&&!(d+=m[1]==='begin'?1:-1))return[m.index,re.lastIndex];return null};
+const parts=s=>{const re=/\\(begin|end)\{[^}]*\}|\\item(?![a-zA-Z])\s*(?:\[([^\]]*)\])?/g,o=[];let d=0,m;while(m=re.exec(s)){if(m[1])d+=m[1]==='begin'?1:-1;else if(!d){if(o.length)o[o.length-1].b=m.index;o.push({l:m[2],a:re.lastIndex,b:s.length})}}return o.map(x=>[x.l,s.slice(x.a,x.b).trim()])};
+const TOK=/\\begin\{([a-zA-Z]+\*?)\}|\$\$|\\\[|\\\(|\$|\\(textbf|textit|emph|underline|texttt|text)\{|\\(ref|label)\{([^}]*)\}|\\\\|\\([%$&#_{}])|\\(ldots|dots|quad|LaTeX)(?![a-zA-Z])|\\(plot)(?:\[([^\]]*)\])?\{|\[\[([^[\]|]+)(?:\|([^\]]*))?\]\]|\n[ \t]*\n\s*|\n/g;
+// Short forms, turned into LaTeX before anything else: **bold**, "- " and "1. " lists, \cases{value, condition; ...}.
+const MATH=/\$\$[^]*?\$\$|\\\[[^]*?\\\]|\\\([^]*?\\\)|\$(?:\\[^]|[^$\\])*\$|\\begin\{((?:equation|align|gather|multline|displaymath|eqnarray|alignat|[a-zA-Z]*matrix|d?cases|aligned|gathered|array|split)\*?)\}[^]*?\\end\{\1\}/g;
+function pre(s){
+  s=casesOf(s||'');const K=[],keep=x=>{K.push(x);return'\u0001'+(K.length-1)+'\u0002'};
+  for(let i;(i=s.search(/\\plot\s*(\[[^\]]*\])?\s*\{/))>=0;){const e=brace(s,s.indexOf('{',i+5+(/^\\plot\s*(\[[^\]]*\])?/.exec(s.slice(i))[1]||'').length)+1);if(e<0)break;s=s.slice(0,i)+keep(s.slice(i,e+1))+s.slice(e+1)}
+  s=s.replace(MATH,keep).replace(/\*\*(?=\S)([^*\n]*?\S)\*\*/g,'\\textbf{$1}');
+  const L=s.split('\n'),o=[];let on='';
+  for(const x of[...L,null]){const m=x&&/^\s*(-|\d+[.)])\s+(\S.*)$/.exec(x),k=m?m[1]==='-'?'itemize':'enumerate':'';if(on&&k!==on){o.push(`\\end{${on}}`);on=''}if(k){if(!on){o.push(`\\begin{${k}}`);on=k}o.push('\\item '+m[2])}else if(x!==null)o.push(x)}
+  s=o.join('\n');while(/\u0001\d+\u0002/.test(s))s=s.replace(/\u0001(\d+)\u0002/g,(_,i)=>K[i]);return s;
+}
+// Mentions. [[regular curve]] finds a page of the same book by its name, "type name" or #id; definitions win a tie.
+const key=t=>(t||'').replace(/\\[a-z]+\{|[$~{}*]/gi,' ').replace(/\s+/g,' ').trim().toLowerCase();
+const same=(q,bk)=>{const k=key(q);return bk&&k?items(bk).filter(i=>key(N[i].t)===k||key(N[i].type+' '+N[i].t)===k&&N[i].t?.trim()).sort((a,b)=>Object.keys(TYPES).indexOf(N[a].type)-Object.keys(TYPES).indexOf(N[b].type)):[]};
+const find1=(q,bk)=>{q=q.trim();return q[0]==='#'?bk&&items(bk).find(i=>i.startsWith(q.slice(1))):same(q,bk)[0]};
+let texBook=null;
+function mention(to,fill){const e=to?h('a',{href:'#',className:'ref',title:'눌러서 내용 보기',onclick:x=>{x.preventDefault();x.stopPropagation();peek(to)}}):h('span',{className:'ref miss',title:'이 이름의 페이지를 찾지 못했어요'});fill(e);return e}
+// Turns a small LaTeX subset into DOM nodes; text only ever enters as text nodes.
+function tx(s,el,bk){
+  const re=new RegExp(TOK);let at=0,blk=true,m;s=pre(s).trim();
+  const txt=t=>{if(t){el.append(...auto(t).map(([k,x])=>k?mth(x,false):x));blk=false}},block=e=>{el.append(e);blk=true};
+  while(m=re.exec(s)){
+    txt(s.slice(at,m.index));const t=m[0],i=re.lastIndex;let end=i;
+    if(m[9]){const to=find1(m[9],bk);el.append(mention(to,x=>{const w=m[10]?.trim()||m[9].trim();!m[10]&&to&&w[0]==='#'?x.append(N[to].type+' '+num(to)):tx(w,x,null)}));blk=false}
+    else if(m[7]){const e=brace(s,i);if(e<0)txt(t);else{end=e+1;block(plotFig(s.slice(i,e),m[8]||''))}}
+    else if(m[1]){
+      const e=envEnd(s,m[1],i),n=m[1].replace('*','');
+      if(!e)txt(t);else{const b=s.slice(i,e[0]);end=e[1];
+        if(n==='itemize'||n==='enumerate')block(h(n==='itemize'?'ul':'ol',{},...parts(b).map(([l,x])=>{const li=h('li',{style:l!=null?'list-style:none':''},l!=null?tx(l+' ',h('b'),bk):'');return tx(x,li,bk)})));
+        else if(/^(equation|align|gather|multline|displaymath|eqnarray|alignat)$/.test(n)){const w={align:'aligned',eqnarray:'aligned',gather:'gathered',multline:'gathered'}[n];block(mth((w?`\\begin{${w}}${b}\\end{${w}}`:b).replace(/\\(label\{[^}]*\}|nonumber|notag)/g,''),true))}
+        else if(/matrix$|^(cases|aligned|gathered|array|split)$/.test(n))block(mth(s.slice(m.index,end),true));
+        else block(tx(b,h('div'),bk))}
+    }else if(t==='$'||t==='$$'||t==='\\['||t==='\\('){
+      const z={'$':'$','$$':'$$','\\[':'\\]','\\(':'\\)'}[t],e=z[0]==='$'?seek(s,z,i):s.indexOf(z,i),d=t==='$$'||t==='\\[';
+      if(e<0)txt(t);else{end=e+z.length;const x=mth(s.slice(i,e),d);if(d)block(x);else{el.append(...peel(s.slice(i,e)).map(([k,y])=>k==='$'?mth(y,false):k?h('b',{},y):y));blk=false}}
+    }else if(m[2]){
+      const e=brace(s,i);if(e<0)txt(t);else{end=e+1;blk=false;const w=m[2]==='textbf';bold+=w;el.append(tx(s.slice(i,e),h({textbf:'b',underline:'u',texttt:'code',text:'span'}[m[2]]||'em'),bk));bold-=w}
+    }else if(m[3]==='ref'){
+      const to=bk&&items(bk).find(j=>[N[j].t,N[j].body,N[j].ex].join('\n').includes(`\\label{${m[4]}}`));blk=false;
+      el.append(to?mention(to,x=>x.append(num(to))):'??');
+    }else if(m[3]);
+    else if(t==='\\\\'){el.append(h('br'));blk=true}
+    else if(m[5])txt(m[5]);
+    else if(m[6])txt({ldots:'…',dots:'…',quad:'\u2003',LaTeX:'LaTeX'}[m[6]]);
+    else if(!blk&&!/^(\$\$|\\\[|\\begin\{|\\plot[[{])/.test(s.slice(i)))block(h(t==='\n'?'br':'span',{className:'par'}));
+    at=re.lastIndex=end;
+  }
+  txt(s.slice(at));return el;
+}
+const line=(s,bk)=>{const e=tx((s||'').replace(/\\plot(\[[^\]]*\])?\{[^]*/,'그림'),h('span',{className:'tex'}),bk);e.querySelectorAll('.ref').forEach(x=>x.replaceWith(x.textContent));return e};
+// Finds math typed without $ $, such as α:I→ℝ^{3} or I=(a, b), between Korean or English words.
+const SIG=/[=^≤≥≠∈∉⊂⊆∪∩∅→⇒⇔∞∑∫∂∇×·√ℝℂℚℤℕ∀∃α-ωΑ-Ω²³ⁿ₀-₉ₙ]|[A-Za-z0-9)]_[{A-Za-z0-9]|\\[A-Za-z]+/,FN='sin|cos|tan|log|ln|exp|lim|max|min|sup|inf|det|ker|dim';
+const RUN=/(?:\\[A-Za-z]+|[A-Za-z0-9\u0370-\u03ff\u2032\u2070-\u209c\u2100-\u22ff\u00b2\u00b3\u00b7\u00d7^_{}()[\]=+\-*\/,:;'|<>.! ])+/g;
+const norm=t=>t.replace(/²/g,'^2').replace(/³/g,'^3').replace(/ⁿ/g,'^n').replace(/[₀-₉]/g,c=>'_'+(c.charCodeAt(0)-8320)).replace(/ₙ/g,'_n').replace(/′/g,"'").replace(new RegExp('(?<![\\\\A-Za-z])('+FN+')(?![A-Za-z])','g'),'\\$1 ');
+const cnt=(t,x)=>(t.match(x)||[]).length,bal=t=>cnt(t,/[([]/g)-cnt(t,/[)\]]/g);
+function auto(t){
+  const o=[],add=(m,x)=>{if(!x)return;if(!m&&o.length&&!o[o.length-1][0])o[o.length-1][1]+=x;else o.push([m,x])};let at=0;
+  const flush=g=>{
+    let a='',z='',m;
+    if(m=/^a +(?![=+\-*\/<>∈→≤≥≠⊂:])/.exec(g)){a=m[0];g=g.slice(a.length)}
+    if(m=/[ .,;:!]+$/.exec(g)){z=m[0];g=g.slice(0,-z.length)}if(m=/^[ .,;:!]+/.exec(g)){a+=m[0];g=g.slice(m[0].length)}
+    while(bal(g)>0&&g[0]==='('){a+='(';g=g.slice(1)}while(bal(g)<0&&g.endsWith(')')){z=')'+z;g=g.slice(0,-1)}
+    const ok=g&&SIG.test(g)&&!bal(g)&&cnt(g,/\{/g)===cnt(g,/\}/g)&&!/\\(begin|end|section|subsection|chapter|cite|footnote|item|label|ref|text\w*)(?![A-Za-z])/.test(g)&&!/[A-Za-z]{4}/.test(g.replace(/\\[A-Za-z]+/g,''));
+    add(0,a);add(ok?1:0,ok?norm(g):g);add(0,z)};
+  for(const m of t.matchAll(RUN)){add(0,t.slice(at,m.index));at=m.index+m[0].length;let g='';
+    for(const w of m[0].split(/( +)/)){if(/^[(["']*[A-Za-z]{2}[A-Za-z'-]*[)\]"',.:;!]*$/.test(w)&&!new RegExp('^('+FN+')$').test(w)){flush(g);g='';add(0,w)}else{g+=w;if(/[.,;]$/.test(w)&&bal(g)<=0){flush(g);g=''}}}
+    flush(g)}
+  add(0,t.slice(at));return o;
+}
+// The same walk as tx, but writing a .tex body: math kept, bare specials escaped, visible line breaks kept.
+function texOf(s){
+  const re=new RegExp(TOK);let at=0,blk=true,m,o='';s=pre(s).trim();
+  const esc=t=>{t=t.replace(/[%&#_]/g,'\\$&').replace(/\^/g,'\\^{}').replace(/~/g,'\\textasciitilde{}');return t};
+  const txt=t=>{if(t){o+=auto(t).map(([k,x])=>k?'$'+heavy(x)+'$':esc(x)).join('');blk=false}},block=x=>{o+='\n'+x+'\n';blk=true};
+  while(m=re.exec(s)){
+    txt(s.slice(at,m.index));const t=m[0],i=re.lastIndex;let end=i;
+    if(m[9]){const to=find1(m[9],texBook),w=m[10]?.trim()||m[9].trim(),k=to&&'it:'+to.slice(0,8);o+=!to?texOf(w):w[0]==='#'?`${N[to].type} \\ref{${k}}`:`\\hyperref[${k}]{${texOf(w)}}`;blk=false}
+    else if(m[7]){const e=brace(s,i);if(e>=0){end=e+1;block(plotTikz(s.slice(i,e),m[8]||''))}}
+    else if(m[1]){const e=envEnd(s,m[1],i);if(e){const b=s.slice(i,e[0]);end=e[1];const n=m[1];
+        if(n==='itemize'||n==='enumerate')block(`\\begin{${n}}\n`+parts(b).map(([l,x])=>'\\item'+(l!=null?`[{${texOf(l)}}]`:'')+' '+texOf(x)).join('\n')+`\n\\end{${n}}`);
+        else if(/matrix$|^(cases|aligned|gathered|array|split)$/.test(n))block('\\['+s.slice(m.index,end)+'\\]');
+        else block(/^(equation|align|gather|multline)/.test(n)?words(s.slice(m.index,end)):s.slice(m.index,end))}
+    }else if(t==='$'||t==='$$'||t==='\\['||t==='\\('){
+      const z={'$':'$','$$':'$$','\\[':'\\]','\\(':'\\)'}[t],e=z[0]==='$'?seek(s,z,i):s.indexOf(z,i),d=t==='$$'||t==='\\[';
+      if(e<0)o+='\\$';else{end=e+z.length;const x=words(s.slice(i,e).trim());if(d)block('\\['+x+'\\]');else{o+=peel(s.slice(i,e)).map(([k,y])=>k==='$'?'$'+heavy(y)+'$':k&&!bold?'\\textbf{'+y+'}':y).join('');blk=false}}
+    }else if(m[2]){const e=brace(s,i);if(e>=0){end=e+1;const w=m[2]==='textbf';bold+=w;o+='\\'+m[2]+'{'+texOf(s.slice(i,e))+'}';bold-=w;blk=false}}
+    else if(m[3]){o+=t;if(m[3]==='ref')blk=false}
+    else if(t==='\\\\'){if(!blk)o+='\\\\\n';blk=true}
+    else if(m[5]||m[6]){o+=m[6]?t+'{}':t;blk=false}
+    else if(!blk&&!/^(\$\$|\\\[|\\begin\{|\\plot[[{])/.test(s.slice(i))){o+=t==='\n'?'\\\\\n':'\n\n';blk=true}
+    at=re.lastIndex=end;
+  }
+  txt(s.slice(at));return o.trim();
+}
+const ENV={정의:'dfn',정리:'thm',보조정리:'lem',명제:'prp',따름정리:'cor',예:'exa',반례:'cex',참고:'rmk',문제:'exr',질문:'que'};
+function toTex(b){
+  texBook=b;
+  const pre=String.raw`% !TEX program = xelatex
+% Overleaf에서는 Menu > Compiler를 XeLaTeX로 바꿔 주세요.
+\documentclass[11pt,openany,oneside]{book}
+\usepackage[a5paper,margin=17mm,top=16mm,bottom=20mm]{geometry}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{unicode-math}
+\setmathfont{latinmodern-math.otf}
+\setmathfont{latinmodern-math.otf}[version=bold,FakeBold=2.5]
+\usepackage{xetexko}
+\IfFontExistsTF{Noto Serif CJK KR}{\setmainhangulfont{Noto Serif CJK KR}[Scale=0.9,ItalicFont=*,BoldItalicFont=* Bold]}{\setmainhangulfont{NanumMyeongjo.ttf}[BoldFont=NanumMyeongjoBold.ttf,ItalicFont=NanumMyeongjo.ttf]}
+\usepackage{titlesec,enumitem,tikz}
+\usepackage[hidelinks]{hyperref}
+\titleclass{\chapter}{straight}
+\titleformat{\chapter}{\Large\bfseries}{제\thechapter 장}{.7em}{}
+\titlespacing*{\chapter}{0pt}{2.2em}{1em}
+\titleformat{\section}{\large\bfseries}{\thesection}{.7em}{}
+\setlength{\parindent}{0pt}\setlength{\parskip}{.45em}\linespread{1.18}\emergencystretch=3em
+\raggedbottom\pagestyle{plain}
+\theoremstyle{plain}
+\newtheorem{thm}{정리}[section]\newtheorem{lem}[thm]{보조정리}\newtheorem{prp}[thm]{명제}\newtheorem{cor}[thm]{따름정리}
+\newtheorem{dfn}[thm]{정의}\newtheorem{exa}[thm]{예}\newtheorem{cex}[thm]{반례}\newtheorem{rmk}[thm]{참고}\newtheorem{exr}[thm]{문제}\newtheorem{que}[thm]{질문}
+\renewcommand{\proofname}{증명}\renewcommand{\contentsname}{차례}
+\AtBeginDocument{\def\R{\mathbb{R}}\def\C{\mathbb{C}}\def\Q{\mathbb{Q}}\def\Z{\mathbb{Z}}\def\N{\mathbb{N}}}
+${TIKZ_PRE}\begin{document}
+`,ps=t=>`\\texorpdfstring{${texOf(t)}}{${t.replace(/[\\{}$^_%&#~]/g,'')}}`;
+  const body=tree(b).slice(1).map(i=>{const n=N[i];
+    if(n.k!=='i')return(n.k==='c'?'\\chapter{':'\\section{')+ps(n.t)+'}';
+    const e=ENV[n.type],x=TYPES[n.type][0],ex=x&&n.ex?.trim()?texOf(n.ex):'',th=THM.includes(n.type);
+    return`\\begin{${e}}${n.t?.trim()?`[{${texOf(n.t)}}]`:''}\\label{it:${i.slice(0,8)}}\n${(texOf(n.body)||'\\leavevmode').replace(/^\\begin\{center\}/,'\\leavevmode\\par\n$&')}\n${ex&&!th?`\n{\\upshape\\textit{${x}.} ${ex}\\par}\n`:''}\\end{${e}}`+(ex&&th?`\n\\begin{proof}\n${ex}\n\\end{proof}`:'')}).join('\n\n');
+  return pre+`{\\centering\\LARGE\\bfseries ${texOf(N[b].t)}\\par}\n`+(tree(b).filter(i=>N[i].k==='s').length>3?'\\tableofcontents\n':'')+'\n'+body+'\n\n\\end{document}\n';
+}
+window.noteTex=toTex;
+const THM=['정리','보조정리','명제','따름정리'];
+// Bold run-in label, name in parentheses, then the statement with its Latin letters in italic, like the math.
+const lead=(n,no)=>[h('b',{className:'hd'},n.type+' '+no+(n.t?.trim()?'':'.')),n.t?.trim()?h('span',{className:'nm'},'(',line(n.t),'). '):null].filter(Boolean);
+const stmt=(n,no,bk,full=true)=>{const e=h('div',{className:'tex thm it'},...lead(n,no));return full?tx(n.body||'',e,bk):e};
+const bodyOf=(n,bk)=>n.body?.trim()?tx(n.body,h('div',{className:'tex thm it'}),bk):null;
+const exOf=(n,bk)=>{const x=TYPES[n.type]?.[0];if(!x||!n.ex?.trim())return null;const e=tx(n.ex,h('div',{className:'tex thm'},h('em',{className:'hd'},x+'.')),bk);if(THM.includes(n.type))e.append(h('span',{className:'qed'},'□'));return e};
+// What stays hidden in review: the proof or answer when there is one, else the content behind a name.
+const hide=n=>PROVE.includes(n.type)&&n.body?.trim()&&n.ex?.trim()?'ex':n.t?.trim()&&n.body?.trim()?'body':'';
+const due=()=>Object.keys(N).filter(i=>N[i].k==='i'&&hide(N[i])&&(N[i].due||'')<=day()&&N[bookOf(i)]).sort((a,b)=>(N[a].due||'').localeCompare(N[b].due||''));
+const eul=w=>w+((w.charCodeAt(w.length-1)-44032)%28?'을':'를');
+const btn=(t,f,c)=>h('button',{onclick:f,className:c||''},t);
+const blank=(t,p,b)=>h('div',{className:'empty'},h('h2',{},t),h('p',{},p),b);
+
+// Colours: a notebook keeps col (its cover) and bar (the band on top; empty = same as the cover); the home band is in the doc "settings".
+const PAL=[['노랑','#ffd21f'],['주황','#ff9f45'],['빨강','#cf4436'],['분홍','#f5b5c6'],['보라','#7659b0'],['남색','#27427c'],['파랑','#63aee6'],['청록','#1f8585'],['초록','#4c8a48'],['회색','#d8d5cc'],['검정','#26231b']];
+const lum=c=>{const[r,g,b]=[1,3,5].map(i=>{const x=parseInt(c.slice(i,i+2),16)/255;return x<=.04?x/12.92:((x+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b},okc=c=>/^#[0-9a-f]{6}$/i.test(c||'')?c:'',on=c=>lum(c)>.24?'#17150c':'#ffffff';
+const PALE=[['연노랑','#fff0b3'],['연주황','#ffe0c2'],['연분홍','#fbdde6'],['연보라','#e6ddf6'],['하늘','#d8ebfa'],['민트','#d3eeea'],['연초록','#deeed7'],['연회색','#e9e7e0'],['흰색','#ffffff'],['남색','#27427c'],['검정','#26231b']];
+// tint: the search box on the home screen (srch) and the block of sections (blk), which a 장 can set for itself
+const tint=(k,c,e=document.documentElement)=>{const R=e.style;c=okc(c);c?(R.setProperty('--'+k,c),R.setProperty('--on'+k,on(c))):(R.removeProperty('--'+k),R.removeProperty('--on'+k))};
+function paint(c){c=okc(c);const R=document.documentElement.style,set=(k,v)=>v?R.setProperty(k,v):R.removeProperty(k),dark=c&&on(c)==='#ffffff';set('--top',c);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=c||'#ffd21f';set('--on',c&&on(c));set('--under',dark?c:'');set('--mark',!c?'':lum(c)>.6?`color-mix(in srgb,${c} 70%,#17150c)`:lum(c)<.12?`light-dark(${c},color-mix(in srgb,${c} 45%,#fff))`:c)}
+const tints=()=>{const b=nav.v==='home'?null:bookOf(N[nav.id]?nav.id:fresh?.p);tint('blk',N[b]?.blk);for(const k of['srch','inp','foc'])tint(k,N.settings?.[k])};
+const here=()=>{const b=nav.v==='home'?null:bookOf(N[nav.id]?nav.id:fresh?.p);return N[b]?okc(N[b].bar)||N[b].col:N.settings?.bar};
+function swatches(id,field,same,pal=PAL){
+  const w=$(id),v=okc(ask[field]),own=v&&!pal.some(p=>p[1]===v),pick=c=>{ask[field]=c;swatches(id,field,same,pal);if(ask.k==='c'){const f=ask.id&&document.querySelector(`[data-c="${ask.id}"]`);if(f)tint(field,c,f)}else if(field!=='col'&&field!=='bar')tint(field,c);else paint(okc(ask.bar)||okc(ask.col))};
+  const mk=(c,t,word)=>{const b=h('button',{type:'button',title:t,ariaLabel:t,className:word?'word':'',onclick:()=>{pick(c);w.querySelector('[aria-checked=true]')?.focus()}},word?t:'');b.setAttribute('role','radio');b.setAttribute('aria-checked',String(v===c));if(c)b.style.background=c;return b};
+  const inp=h('input',{type:'color',value:v||'#ffd21f',ariaLabel:'직접 고르기',onchange:e=>pick(e.target.value)}),l=h('label',{title:'직접 고르기'},own?'':'+',inp);if(own){l.style.background=v;l.setAttribute('aria-checked','true')}
+  w.replaceChildren(mk('',same,true),...pal.map(p=>mk(p[1],p[0])),l);
+}
+function render(){
+  deeper();if(!$('dlg').open){paint(here());tints()}
+  const v=nav.v;$('page').hidden=v==='edit'||v==='rev';$('head').hidden=$('page').hidden||v==='it';$('edit').hidden=v!=='edit';$('rev').hidden=v!=='rev';
+  if(!loaded||v==='edit'||v==='rev')return;
+  if(v!=='home'&&!N[nav.id])nav={v:'home',id:null};
+  ({home,book,sec,it,pdf})[nav.v]();
+}
+const go=(v,id=null)=>{nav={v,id};render();scrollTo(0,0)};
+const APP=!!window.FIREBASE_CONFIG;
+// The phone's back button goes up one level instead of leaving the app.
+const deeper=()=>{if(APP&&nav.v!=='home'&&!history.state?.deep)history.pushState({deep:1},'')};
+if(APP)addEventListener('popstate',()=>{const d=document.querySelector('dialog[open]');if(d){d.close();return deeper()}
+  const n=N[nav.id];if(nav.v==='home')return history.back();if(nav.v==='edit')close();else if(nav.v==='it'&&n)go('sec',n.p);else if(nav.v==='sec'&&n)go('book',bookOf(nav.id));else if(nav.v==='pdf')go('book',nav.id);else go('home')});
+function head(up,t,p,...b){$('up').hidden=!up;if(up){$('up').textContent='← '+up[0];$('up').onclick=up[1]}$('ht').replaceChildren(line(t));$('hp').replaceChildren(line(p));$('hp').hidden=!p;$('hb').replaceChildren(...b)}
+
+function home(){
+  const bs=books(),d=due(),rb=btn('오늘 복습 '+d.length,()=>{queue=due();next()});rb.disabled=!d.length;
+  head(null,'전공책 정리 노트','배울 분야마다 노트를 하나씩 만드세요.',btn('새 노트 만들기',()=>name('b'),'main'),rb,btn('설정',()=>name('set',null,'settings')),btn('명령어 모음',()=>{$('cm').showModal();$('cm').scrollTop=0}));
+  if(!bs.length)return $('page').replaceChildren(blank('첫 노트를 만들어 보세요','예를 들어 미분기하학이라고 쓰고 저장하면 노트가 생겨요. 그 안에 장, 절, 페이지를 차례로 채우면 됩니다.'));
+  const out=h('div'),q=h('input',{type:'search',id:'q',value:find,placeholder:'전체 검색 (예: 곡률, 질문)',ariaLabel:'전체 검색'});
+  const fill=()=>{
+    const s=find.trim().toLowerCase();
+    if(!s)return out.replaceChildren(h('div',{className:'shelf'},...bs.map(b=>{const c=okc(N[b].col);return h('button',{onclick:()=>go('book',b),style:c?`background:${c};color:${on(c)};border-color:${c}`:''},h('b',{},line(N[b].t)),h('span',{className:'small',style:c?'color:inherit':''},`장 ${kids(b).length}개, 페이지 ${items(b).length}개`))})));
+    const r=bs.flatMap(items).filter(i=>[N[i].type,N[i].t,N[i].body,N[i].ex].join('\n').toLowerCase().includes(s));
+    out.replaceChildren(...(r.length?[h('div',{className:'rows'},...r.map(i=>row(i,N[bookOf(i)].t)))]:[blank('찾은 페이지가 없어요','다른 말로 검색해 보세요.')]))};
+  q.oninput=()=>{find=q.value;fill()};
+  const f=document.activeElement?.id==='q',at=f&&document.activeElement.selectionStart;
+  fill();$('page').replaceChildren(q,out);if(f){q.focus();q.setSelectionRange(at,at)}
+}
+function book(){
+  const b=nav.id,cs=kids(b);
+  head(['모든 노트',()=>go('home')],N[b].t,'',btn('장 추가',()=>name('c',b),'main'),btn('노트 수정',()=>name('b',null,b)),btn('인쇄본 보기',()=>go('pdf',b)));
+  $('page').replaceChildren(...(cs.length?cs.map(c=>{const f=h('section',{className:'frame'},
+    h('div',{className:'row',style:'flex-wrap:nowrap'},h('h2',{},h('span',{className:'num'},num(c)+' '),line(N[c].t)),btn('수정',()=>name('c',b,c),'quiet')),
+    kids(c).length?h('div',{className:'in'},...kids(c).map(s=>h('button',{onclick:()=>go('sec',s)},h('span',{className:'num'},num(s)),h('span',{},line(N[s].t)),h('span',{className:'small'},kids(s).length+'개')))):null,
+    btn('+ 절 추가',()=>name('s',c),'quiet'));f.dataset.c=c;tint('blk',N[c].blk,f);return f}):[blank('아직 장이 없어요','장을 추가하면 그 안에 절을 만들 수 있어요.')]));
+}
+let wide=false;
+const row=(i,from)=>{const n=N[i],b=bookOf(i);return h('button',{onclick:()=>go('it',i)},from?h('span',{className:'small'},from):null,h('span',{className:'tex'},h('b',{},n.type+' '+num(i)),line(n.t?.trim()||(n.body||'').trim().split('\n')[0],b)))};
+const paper=i=>h('article',{className:'paper'},stmt(N[i],num(i),bookOf(i)),exOf(N[i],bookOf(i)));
+function it(){
+  const i=nav.id,s=N[i].p,b=bookOf(i);if(!N[s]||!N[b])return go('home');
+  const l=kids(s),k=l.indexOf(i),pv=btn('← 이전',()=>go('it',l[k-1])),nx=btn('다음 →',()=>go('it',l[k+1]));pv.disabled=k<1;nx.disabled=k===l.length-1;
+  $('page').replaceChildren(h('div',{className:'row bar',style:'flex-wrap:nowrap'},h('button',{onclick:()=>go('sec',s),className:'quiet',style:'text-align:start'},'← '+num(s)+' ',line(N[s].t)),h('button',{className:'main',style:'flex:none',onclick:()=>edit(i)},'고치기')),paper(i),h('div',{className:'row bar'},pv,nx));
+}
+// 인쇄본: the book node holds {pdf:{f:asset id of the PDF, pages:[image asset ids], at}}.
+let store=null,work='';
+// In the installed app the browser itself prints the notebook or saves it as a PDF.
+function printed(){
+  const b=nav.id;head([N[b].t,()=>go('book',b)],'인쇄본',N[b].t,btn('인쇄하거나 PDF로 저장',()=>print(),'main'),btn('LaTeX 코드 복사',()=>copy(b)));
+  $('page').replaceChildren(h('div',{className:'book'},h('h1',{},line(N[b].t)),...tree(b).slice(1).map(i=>N[i].k==='i'?paper(i):h(N[i].k==='c'?'h2':'h3',{},num(i)+' ',line(N[i].t)))));
+}
+function pdf(){
+  if(APP)return printed();
+  const b=nav.id,x=N[b].pdf,url=i=>'/_blob/'+encodeURIComponent(i),pick=h('input',{type:'file',accept:'application/pdf,.pdf',id:'pf',hidden:true});
+  pick.onchange=()=>{const f=pick.files[0];if(f)load(b,f)};
+  const up=btn(x?'다른 PDF로 바꾸기':'PDF 불러오기',()=>pick.click(),x?'':'main');up.disabled=!!work||!store;
+  head([N[b].t,()=>go('book',b)],'인쇄본',N[b].t,up,btn('LaTeX 코드 복사',()=>copy(b)));
+  const late=x&&tree(b).slice(1).some(i=>(N[i].upd||0)>x.at);
+  $('page').replaceChildren(...[pick,work?h('p',{role:'status'},work):null,
+    x?h('p',{className:'small'},(late?'이 인쇄본을 만든 뒤에 노트가 바뀌었어요. ':'')+new Date(x.at).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'short'})+' 기준. ',h('a',{href:url(x.f),target:'_blank',rel:'noopener'},'PDF 파일 열기')):null,
+    ...(x?x.pages.map((p,k)=>h('img',{className:'pg',src:url(p),alt:`인쇄본 ${k+1}쪽`,loading:k?'lazy':'eager'})):[]),
+    h('div',{className:'how'},h('h2',{},x?'새로 만들려면':'아직 인쇄본이 없어요'),h('p',{},'Claude 대화에서 "인쇄본 새로 만들어 줘"라고 하면 진짜 LaTeX로 조판한 PDF가 여기에 들어와요.'),h('p',{},'직접 하려면 LaTeX 코드를 복사해 Overleaf에 붙여넣고, Menu의 Compiler를 XeLaTeX로 바꾼 뒤 받은 PDF를 불러오세요.'))].filter(Boolean));
+}
+const PJ='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/';
+async function load(b,f){
+  const say=t=>{work=t;if(nav.v==='pdf')render()},ids=[];
+  try{
+    if(f.size>30e6)throw Error('30MB보다 작은 PDF만 넣을 수 있어요.');
+    say('PDF를 여는 중');const L=await import(PJ+'pdf.min.mjs');L.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.mjs';
+    const d=await L.getDocument({data:await f.arrayBuffer()}).promise;if(d.numPages>150)throw Error('150쪽까지만 넣을 수 있어요.');
+    for(let k=1;k<=d.numPages;k++){
+      say(`${d.numPages}쪽 중 ${k}쪽을 옮기는 중`);
+      const p=await d.getPage(k),v=p.getViewport({scale:1200/p.getViewport({scale:1}).width}),c=h('canvas',{width:v.width,height:v.height});
+      await p.render({canvas:c,canvasContext:c.getContext('2d'),viewport:v}).promise;
+      ids.push((await store.upload(await new Promise(r=>c.toBlob(r,'image/png')))).id)}
+    const o=await store.upload(f.type==='application/pdf'?f:new Blob([f],{type:'application/pdf'})),was=N[b]?.pdf;ids.push(o.id);
+    if(!N[b])throw Error('노트가 없어졌어요.');
+    put(b,{pdf:{f:o.id,pages:ids.slice(0,-1),at:Date.now()}});say('');toast('인쇄본을 불러왔어요.');
+    if(was)for(const i of[was.f,...was.pages])store.delete(i).catch(()=>{});
+  }catch(e){ids.forEach(i=>store.delete(i).catch(()=>{}));say('');toast(/[가-힣]/.test(e.message)?e.message:'PDF를 불러오지 못했어요. 파일을 확인하고 다시 해 주세요.')}
+}
+function sec(){
+  const s=nav.id,c=N[s].p,b=bookOf(s),l=kids(s);
+  if(!N[c]||!N[b])return go('home');
+  head([N[b].t,()=>go('book',b)],num(s)+' '+N[s].t,num(c)+' '+N[c].t,btn('절 수정',()=>name('s',c,s)),...(l.length?[btn(wide?'목록으로 보기':'모두 펼치기',()=>{wide=!wide;render()})]:[]));
+  $('page').replaceChildren(...(l.length?(wide?l.map(paper):[h('div',{className:'rows'},...l.map(i=>row(i)))]):[blank('빈 절이에요','아래에서 종류를 골라 첫 페이지를 쓰세요.')]),
+    h('div',{id:'kinds'},h('p',{},'페이지 추가'),h('div',{className:'row'},...Object.keys(TYPES).map(t=>btn(t,()=>edit(null,s,t))))));
+}
+
+// Name dialog: makes or renames a 노트, 장 or 절.
+function name(k,p,id){
+  ask={k,p:p||null,id};$('dl').textContent=id?LV[k]+' 이름':'새 '+LV[k]+' 이름';$('dt').value=id&&N[id]?.t||'';
+  const set=k==='set',bk=k==='b';ask.col=okc(N[id]?.col);ask.bar=okc(N[id]?.bar);ask.blk=okc(N[id]?.blk);for(const f of['srch','inp','foc'])ask[f]=okc(N[id]?.[f]);if(set)$('dl').textContent='설정';$('dt').hidden=set;const ch=k==='c';$('dcol').hidden=!set&&!bk&&!ch;$('dset').hidden=!set;if(set){swatches('s-inp','inp','기본',PALE);swatches('s-foc','foc','기본')}$('dc2').textContent=set?'첫 화면 위쪽 창 색':'위쪽 창 색';$('dc1').hidden=!bk;$('dc2').hidden=!bk&&!set;$('s-bar').hidden=ch;$('dc3').textContent=set?'검색창 색':ch?'이 장의 절 목록 색':'절 목록 색';if(set||bk||ch)swatches('s-in',set?'srch':'blk',ch?'노트와 같게':'기본',PALE);if(bk)swatches('s-col','col','기본');if(set||bk)swatches('s-bar','bar',set?'기본':'노트와 같게');
+  $('dt').placeholder={b:'예: 미분기하학',c:'예: Curves',s:'예: Regular Curves; Arc Length'}[k]||'';$('dmore').hidden=!id||set;ends();$('dlg').showModal();if(!set)$('dt').focus();
+}
+const ends=()=>{if(ask?.id&&N[ask.id]?.t){const l=sibs(ask.id),i=l.indexOf(ask.id);$('dup').disabled=i<1;$('ddn').disabled=i===l.length-1}};
+$('df').onsubmit=e=>{e.preventDefault();const C={col:ask.col||'',bar:ask.bar||'',blk:ask.blk||''};if(ask.k==='set'){$('dlg').close();put('settings',{k:'set',p:null,bar:C.bar,srch:ask.srch||'',inp:ask.inp||'',foc:ask.foc||''});return render()}
+  const t=$('dt').value.trim(),X=ask.k==='b'?C:ask.k==='c'?{blk:C.blk}:{};if(!t)return $('dt').focus();const{k,p,id}=ask;$('dlg').close();
+  if(id){if(N[id])put(id,{t,...X});return render()}
+  const n=crypto.randomUUID();put(n,{k,p,t,...X,o:nextO(k==='b'?books():kids(p))});if(k==='b')go('book',n);else if(k==='s')go('sec',n);else render()};
+$('dx').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>render());
+$('dup').onclick=()=>{move(ask.id,-1);ends();render()};$('ddn').onclick=()=>{move(ask.id,1);ends();render()};
+$('ddel').onclick=()=>{const{k,p,id}=ask;$('dlg').close();remove(id);if(k==='b')go('home');else if(k==='s')go('book',bookOf(p));else render()};
+
+// Page editor
+$('f-type').append(...Object.keys(TYPES).map(t=>h('option',{value:t},t)));
+let from=null;
+const prev=(no,p)=>{const n={type:$('f-type').value,t:$('f-t').value,body:$('f-body').value,ex:$('f-ex').value};$('pv').hidden=!(n.t+n.body+n.ex).trim();$('pv').replaceChildren(...[stmt(n,no,bookOf(p)),exOf(n,bookOf(p))].filter(Boolean))};
+function label(){
+  const t=$('f-type').value,[x,ph]=TYPES[t],p=N[cur]?.p||fresh.p,n=N[cur]?num(cur):num(p)+'.'+(kids(p).length+1);
+  $('enum').textContent=t+' '+n;$('exl').hidden=!x;$('exn').textContent=x;$('f-body').placeholder=ph;prev(n,p);
+  const l=N[cur]?sibs(cur):[],i=l.indexOf(cur);$('iup').disabled=i<1;$('idn').disabled=i<0||i===l.length-1;$('idel').disabled=!N[cur];
+}
+function edit(id,p,type){
+  from=nav.v==='edit'?from:{...nav};cur=id||crypto.randomUUID();fresh=id?null:{p,type};const n=N[id]||{type};was=n.t||'';
+  $('f-type').value=n.type;for(const f of['t','body','ex'])$('f-'+f).value=n[f]||'';$('state').textContent=id?'저장됨':'쓰면 자동 저장돼요';last=$('f-body');label();go('edit',cur);if(!id)$('f-t').focus();
+}
+const input=()=>{
+  if(!cur)return;const v={type:$('f-type').value,t:$('f-t').value,body:$('f-body').value,ex:$('f-ex').value};
+  if(!N[cur]){if(!(v.t+v.body+v.ex).trim())return label();N[cur]={k:'i',p:fresh.p,o:nextO(kids(fresh.p)),iv:1,due:day(1)}}
+  N[cur]={...N[cur],...v,upd:Date.now()};setDraft(cur,N[cur]);dirty[cur]=true;$('state').textContent='저장 중';label();
+  clearTimeout(timer);const id=cur;timer=setTimeout(()=>save(id),900);
+};
+$('edit').addEventListener('input',input);
+$('edit').addEventListener('focusin',e=>{if(e.target.matches('textarea,input'))last=e.target});
+let was='';
+function renamed(id){const a=key(was),t=(N[id]?.t||'').trim().replace(/^\$([^$]*)\$$/,'$1');if(!a||!t||key(t)===a||/[[\]|\n]/.test(t)||same(was,bookOf(id)).length)return;
+  for(const i of items(bookOf(id))){const f=x=>(x||'').replace(/\[\[([^[\]|]+)(\|[^\]]*)?\]\]/g,(m,q,w)=>key(q)===a?`[[${t}${w||''}]]`:key(q)===key(N[id].type+' '+was)?`[[${N[id].type} ${t}${w||''}]]`:m),b=f(N[i].body),e=f(N[i].ex);if(b!==(N[i].body||'')||e!==(N[i].ex||''))put(i,{body:b,ex:e})}}
+const close=()=>{clearTimeout(timer);if(cur)renamed(cur);if(N[cur]&&dirty[cur])save(cur);cur=null;const f=from||{v:'home'};go(f.v,f.id)};
+$('done').onclick=close;
+$('iup').onclick=()=>{move(cur,-1);label()};$('idn').onclick=()=>{move(cur,1);label()};
+$('idel').onclick=()=>{const id=cur,p=N[id].p;clearTimeout(timer);remove(id);if(from?.v==='it')from={v:'sec',id:p};close()};
+// Buttons type LaTeX: | marks the caret, and outside math the command is wrapped in $ $.
+const inMath=s=>{const k=s.lastIndexOf('\\plot');if(k>=0){const i=s.indexOf('{',k);if(i>0&&brace(s,i+1)<0)return true}const t=s.replace(/\\\\|\\\$/g,'');return(t.match(/\$/g)||[]).length%2===1||t.lastIndexOf('\\[')>t.lastIndexOf('\\]')||t.lastIndexOf('\\(')>t.lastIndexOf('\\)')||/\\begin\{(equation|align|gather)\*?\}(?![^]*\\end\{\1)/.test(t)};
+const KEYS=[['$ $','$|$',1],['\\[ \\]','\\[\n|\n\\]',1],['align','\\begin{align*}\n| &= \\\\\n\\end{align*}',1],['경우','\\cases{|, x<0; , x\\ge 0}',0,'\\[ f(x)=\\cases{|, x<0; , x\\ge 0} \\]'],['목록','\n1. |',1],['a/b','\\frac{|}{}'],['x²','^{|}'],['x₁','_{|}'],['√','\\sqrt{|}'],['∑','\\sum_{n=|}^{}'],...'∀ forall,∃ exists,∈ in,∉ notin,⊂ subset,∪ cup,∩ cap,∅ emptyset,→ to,⇒ Rightarrow,⇔ iff,≤ le,≥ ge,≠ neq,∞ infty,∫ int,lim lim,∂ partial,∇ nabla,× times,· cdot,α alpha,β beta,γ gamma,ε varepsilon,δ delta,κ kappa,τ tau,λ lambda,φ varphi,ω omega,ℝ R,ℂ C,ℚ Q,ℤ Z,ℕ N'.split(',').map(x=>{const[a,b]=x.split(' ');return[a,'\\'+b+' |']})];
+for(const[c,ins,raw,out]of KEYS){
+  const b=h('button',{type:'button'},c);b.onpointerdown=b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{const p=last.selectionStart??last.value.length,q=last.selectionEnd??p,sel=last.value.slice(p,q);let t=raw||inMath(last.value.slice(0,p))?ins:out||'$'+ins+'$';const k=t.indexOf('|');t=t.replace('|',()=>sel);
+    last.focus();last.setRangeText(t,p,q,'end');last.setSelectionRange(p+k+sel.length,p+k+sel.length);input()};$('keys').append(b)}
+
+// 굵게: wraps the selection, or unwraps it if it is already bold.
+function embolden(){
+  const v=last.value;let p=last.selectionStart??v.length,q=last.selectionEnd??p;
+  while(q>p&&/\s/.test(v[q-1]))q--;while(p<q&&/\s/.test(v[p]))p++;
+  const put2=(t,a,b,x,y)=>{last.focus();last.setRangeText(t,a,b,'end');last.setSelectionRange(x,y);input()},sel=v.slice(p,q);
+  const st=/^\*\*([^*]+)\*\*$/.exec(sel);if(st)return put2(st[1],p,q,p,p+st[1].length);if(sel&&v.slice(p-2,p)==='**'&&v.slice(q,q+2)==='**')return put2(sel,p-2,q+2,p-2,p-2+sel.length);
+  const own=/^\\(?:textbf|boldsymbol)\{([^]*)\}$/.exec(sel),pre=/\\(?:textbf|boldsymbol)\{$/.exec(v.slice(0,p));
+  if(own&&brace(sel,sel.indexOf('{')+1)===sel.length-1)return put2(own[1],p,q,p,p+own[1].length);
+  if(sel&&pre&&v[q]==='}')return put2(sel,p-pre[0].length,q+1,p-pre[0].length,p-pre[0].length+sel.length);
+  if((sel.replace(/\\\$/g,'').match(/\$/g)||[]).length%2)return toast('수식은 앞뒤 $까지 함께 골라 주세요.');
+  if(/\n[ \t]*\n|\\(begin|end)\{|\\\[|\\item/.test(sel))return toast('한 문단 안에서 골라 주세요.');
+  const m=inMath(v.slice(0,p))&&!sel.includes('$'),w=m&&/^[A-Za-z~\s-]*[A-Za-z]{2}[A-Za-z~\s-]*$/.test(sel),c=m&&!w?'\\boldsymbol{':'\\textbf{',t=w?sel.replace(/[~\s]+/g,' '):sel;
+  if(!m&&!/[\n*]/.test(sel))return put2('**'+t+'**',p,q,p+2,p+2+t.length);
+  put2(c+t+'}',p,q,p+c.length,p+c.length+t.length);
+}
+{const b=h('button',{type:'button',title:'고른 부분 굵게 (Ctrl+B)',style:'font-weight:700'},'굵게');b.onpointerdown=b.onmousedown=e=>e.preventDefault();b.onclick=embolden;$('keys').prepend(b)}
+// 그림: types \plot{} with the caret inside, around the selected equation if there is one.
+const CMDS=[
+['글','',[['**중요한 부분**','굵게. 수식도 같이 굵어져요'],['- 첫째','목록. 줄마다 - 를 붙여요'],['1. 첫째','번호 목록'],['\\emph{용어}','본문과 다른 모양으로 강조']]],
+['수식','영어, 숫자, 기호로 된 식은 $ 없이 써도 알아봐요. 틀리게 알아보면 $로 감싸세요.',[['$\\alpha\'(t)\\neq 0$','문장 속 수식'],['\\[ \\int_a^b |\\alpha\'(t)|\\,dt \\]','가운데에 크게'],['\\[ f(x)=\\cases{x^2, x<1; 3-x, x\\ge 1} \\]','조건에 따른 함수. 값, 조건; 값, 조건'],['\\begin{align*}\na &= b \\\\\n  &= c\n\\end{align*}','등호를 맞춘 여러 줄']]],
+['그림','\\plot{ } 안에 식을 쓰면 그려져요. 입체는 드래그해서 돌려요.',[['\\plot{y=sin x}','함수의 그래프'],['\\plot{x^2/4+y^2=1}','평면 방정식'],['\\plot{(2cos t, sin t)}','평면곡선'],['\\plot{(cos t, sin t, t/6), t=0..6pi}','공간곡선'],['\\plot{x^2+y^2+z^2=1}','방정식으로 된 곡면'],['\\plot{z=x^2-y^2}','두 변수 함수의 그래프'],['\\plot{((2+cos v)cos u, (2+cos v)sin u, sin v)}','매개변수 곡면'],['\\plot{y=\\cases{x^2, x<1; 3-x, x\\ge 1}}','조건에 따른 함수. ●와 ○도 찍혀요'],['\\plot{y=\\sum_{n=1}^{5} \\frac{sin(n x)}{n}}','시그마. sum(n=1..5, sin(n x)/n)로 써도 돼요'],['\\plot{y=\\sum_{n=1}^{N} \\frac{sin(n x)}{n}}','위 끝을 글자로 두면 항의 개수가 슬라이더가 돼요'],['\\plot{y=sum(n=0..N, x^n/n!), y=e^x}','n!  팩토리얼. e^x에 가까워지는 테일러 다항식'],['\\plot{x^2+y^2+z^2=1, (cos t, sin t, 0)}','쉼표로 이으면 겹쳐 그려요']]],
+['그림에 더하기','식 뒤에 쉼표로 이어 써요. 순서는 상관없어요.',[['\\plot{(cos t, sin t), t=0..pi}','t=0..pi  매개변수의 범위. 0<t<pi로 써도 돼요'],['\\plot{(cos t, sin t, a t), t=0..4pi}','값을 안 정한 글자 a는 슬라이더가 돼요'],['\\plot{(cos t, sin t, a t), t=0..4pi, a=0..0.5}','a=0..0.5  슬라이더의 범위'],['\\plot{x^2/a^2+y^2=1, a=2}','a=2  값을 정하면 슬라이더가 없어져요'],['\\plot{(2cos t, sin t), P}','P  곡선 위를 움직이는 점'],['\\plot{(2cos t, sin t), \\alpha\'}','\\alpha\'  속도벡터. \\alpha\'\'은 가속도'],['\\plot{(cos t, sin t, t/4), t=0..4pi, T, N, B}','T, N, B  단위접선, 법선, 종법선벡터'],['\\plot{(cos t, sin t, t/4), t=0..4pi, T=2pi}','T=2pi  그 점에서 시작해요'],['\\plot{f(x)=sin x, g(x)=x^2/4, f\', g\'}','f\', g\'  이름을 붙인 그래프마다 접선 방향의 벡터'],['\\plot{f(x)=sin x, f\'(x)}','f\'(x)  도함수의 그래프'],['\\plot{y=x^2, r=2}','r=2  보이는 범위를 -2부터 2까지로'],['\\plot{x^2+y^2=1, 3d}','3d  평면 식을 입체로 (원기둥)']]],
+['다른 페이지 언급하기','글자를 고르고 "언급"을 누르면 편해요. 읽을 때 밑줄 친 글자를 누르면 그 내용이 떠요.',[['[[regular curve]]','그 이름의 정의나 정리를 연결'],['[[regular curve|정칙곡선]]','보이는 글자를 바꿔서 연결'],['\\label{reg}','이 페이지에 이름표 붙이기'],['\\ref{reg}','이름표를 붙인 페이지의 번호. 눌러도 내용이 떠요']]]];
+// The popup that shows a mentioned page; mentions inside it open in the same popup.
+let trail=[];
+function peek(id,back){
+  if(!N[id])return;if(!back)trail=$('pk').open?[...trail,id]:[id];const n=N[id],b=bookOf(id),x=exOf(n,b);
+  $('pw').replaceChildren(num(n.p)+' ',line(N[n.p].t));
+  $('pc').replaceChildren(stmt(n,num(id),b),...(x?[h('details',{},h('summary',{},TYPES[n.type][0]+' 보기'),x)]:[]));
+  $('pr').hidden=trail.length<2;$('pg').hidden=nav.v==='edit'||nav.v==='rev'||nav.v==='it'&&nav.id===id;if(!$('pk').open)$('pk').showModal();$('pk').scrollTop=0;
+}
+$('pz').onclick=()=>$('pk').close();$('pr').onclick=()=>{trail.pop();peek(trail[trail.length-1],true)};$('pg').onclick=()=>{$('pk').close();go('it',trail[trail.length-1])};
+for(const d of['pk','mk','cm'])$(d).addEventListener('click',e=>{if(e.target===$(d)){const b=$(d).getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$(d).close()}});
+// 언급: links the selected words, straight away when a page has that very name, else through a list.
+let spot=null;
+function cite(){
+  const el=last.id==='f-t'?$('f-body'):last,v=el.value;let p=el.selectionStart??v.length,q=el.selectionEnd??p;while(q>p&&/\s/.test(v[q-1]))q--;while(p<q&&/\s/.test(v[p]))p++;
+  if(v[p-1]==='$'&&v[q]==='$'&&q>p){p--;q++}
+  if(inMath(v.slice(0,p)))return toast('수식 $ 바깥에서 골라 주세요.');
+  spot={el,p,q,sel:v.slice(p,q)};if(/[[\]|\n]/.test(spot.sel))return toast('한 줄 안의 글자만 골라 주세요.');
+  const bk=bookOf(N[cur]?.p||fresh.p),hit=same(spot.sel,bk).filter(i=>i!==cur);if(spot.sel&&hit.length===1&&find1(spot.sel,bk)===hit[0])return link(hit[0]);
+  $('mq').value=spot.sel&&items(bk).some(i=>i!==cur&&hay(i).includes(key(spot.sel)))?key(spot.sel):'';choices();$('mk').showModal();
+}
+const hay=i=>key([N[i].type,num(i),N[i].t,N[i].body].join(' '));
+function choices(){
+  const bk=bookOf(N[cur]?.p||fresh.p),k=key($('mq').value),l=items(bk).filter(i=>i!==cur&&(!k||hay(i).includes(k)));
+  $('ml').replaceChildren(...(l.length?l.map(i=>{const e=row(i);e.type='button';e.onclick=()=>{$('mk').close();link(i)};return e}):[h('p',{},k?'찾은 페이지가 없어요.':'이 노트에 언급할 다른 페이지가 아직 없어요.')]));
+}
+function link(i){
+  const{el,p,q,sel}=spot,bk=bookOf(i),t=(N[i].t||'').trim(),name=t.replace(/^\$([^$]*)\$$/,'$1').replace(/~/g,' ').replace(/\s+/g,' '),ok=x=>x&&!/[[\]|\n]/.test(x)&&find1(x,bk)===i;
+  const to=ok(name)?name:t&&ok(N[i].type+' '+name)?N[i].type+' '+name:'#'+i.slice(0,8),show=sel&&key(sel)!==key(to)?sel:to!==name&&t&&!/[[\]|]/.test(name)?name:'',x='[['+to+(show?'|'+show:'')+']]';
+  el.focus();el.setRangeText(x,p,q,'end');input();
+}
+$('mq').oninput=choices;$('mx').onclick=()=>$('mk').close();
+// Backup: every document as text, to copy out of one place and paste into another.
+$('bout').onclick=()=>{const docs={};for(const i in N){const{pdf,...d}=N[i];docs[i]=d}navigator.clipboard.writeText(JSON.stringify({app:'mathnote',v:1,docs})).then(()=>toast('노트 전체를 복사했어요.'),()=>toast('이 화면에서는 복사할 수 없어요.'));$('dlg').close()};
+$('bin').onclick=()=>{$('dlg').close();$('it').value='';$('ie').textContent='';$('im').showModal()};$('ix').onclick=()=>$('im').close();
+$('ig').onclick=()=>{
+  let d;try{d=JSON.parse($('it').value.trim())}catch{}
+  if(d?.app!=='mathnote'||!d.docs||typeof d.docs!=='object')return $('ie').textContent='백업 내용이 아니에요. 처음부터 끝까지 복사했는지 확인해 주세요.';
+  let n=0;for(const[i,x]of Object.entries(d.docs)){if(!/^[\w-]{1,64}$/.test(i)||!x||!['b','c','s','i','set'].includes(x.k)||(N[i]&&(N[i].upd||0)>=(x.upd||0)))continue;
+    const c={};for(const[k,v]of Object.entries(x))if(['string','number','boolean'].includes(typeof v)||v===null)c[k]=v;if(c.k==='i'&&!TYPES[c.type])c.type='참고';N[i]={...c,...(N[i]?.pdf?{pdf:N[i].pdf}:{})};setDraft(i,N[i]);save(i);if(c.k!=='set')n++}
+  $('im').close();render();toast(n?`${n}개를 가져왔어요.`:'새로 가져올 내용이 없어요.');
+};
+const drop=t=>{const el=last.id==='f-t'?$('f-body'):last,v=el.value,p=el.selectionStart??v.length,q=el.selectionEnd??p,a=p&&v[p-1]!=='\n'?'\n':'',z=q<v.length&&v[q]!=='\n'?'\n':'';el.focus();el.setRangeText(a+t+z,p,q,'end');const k=p+a.length+t.length-(t.endsWith('{}')?1:0);el.setSelectionRange(k,k);input()};
+$('cl').append(...CMDS.flatMap(([t,p,l])=>[h('h3',{},t),p?h('p',{className:'small'},p):null,...l.map(([c,d])=>h('button',{type:'button',onclick:()=>{$('cm').close();if(nav.v==='edit')drop(c);else navigator.clipboard.writeText(c).then(()=>toast('명령어를 복사했어요.'),()=>{})}},h('code',{},c),h('span',{},d)))].filter(Boolean)));
+$('cx').onclick=()=>$('cm').close();document.addEventListener('click',e=>{if(e.target.closest('[data-cm]')){$('cm').showModal();$('cm').scrollTop=0}});
+{const b=h('button',{type:'button',title:'식을 그림으로'},'그림');b.onpointerdown=b.onmousedown=e=>e.preventDefault();
+  b.onclick=()=>{const x=last.id==='f-t'?'':last.value.slice(last.selectionStart??0,last.selectionEnd??0).trim();drop('\\plot{'+x.replace(/\$/g,'')+'}')};$('keys').children[0].after(b);
+  const c=h('button',{type:'button',title:'다른 페이지를 언급하기'},'언급');c.onpointerdown=c.onmousedown=e=>e.preventDefault();c.onclick=cite;b.after(c)}
+$('edit').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'&&e.target===last){e.preventDefault();embolden()}});
+
+// Review
+function next(){
+  let id;while((id=queue.shift())&&!(N[id]&&hide(N[id])));
+  if(!id){go('home');return toast('오늘 복습을 마쳤어요.')}
+  card2(id);
+}
+function card2(id){
+  const n=N[id],x=hide(n);nav={v:'rev',id};render();scrollTo(0,0);
+  $('left').textContent='남은 복습 '+(queue.length+1);$('rw').textContent=N[bookOf(id)].t+', '+N[n.p].t;
+  const bk=bookOf(id);$('rf').replaceChildren(stmt(n,num(id),bk,x==='ex'));$('rb').replaceChildren(...[x==='body'?bodyOf(n,bk):null,exOf(n,bk)].filter(Boolean));
+  $('cp').textContent=eul(x==='ex'?TYPES[n.type][0]:'내용')+' 먼저 떠올려 보세요.';$('cover').hidden=false;$('rb').hidden=$('rate').hidden=true;
+}
+$('show').onclick=()=>{$('cover').hidden=true;$('rb').hidden=$('rate').hidden=false};
+const rate=ok=>{const id=nav.id,iv=ok?Math.min((N[id]?.iv||1)*2,60):1;if(N[id])put(id,{iv,due:day(iv)});next()};
+$('good').onclick=()=>rate(true);$('bad').onclick=()=>rate(false);$('rx').onclick=()=>go('home');
+$('undo').onclick=()=>{const f=undo;undo=null;$('toast').hidden=true;f?.()};
+
+const copy=b=>navigator.clipboard.writeText(toTex(b)).then(()=>toast('LaTeX 코드를 복사했어요.'),()=>toast('이 화면에서는 복사할 수 없어요.'));
+
+// Pages written in the first version (no k) move into one notebook.
+function old(){
+  const l=Object.keys(N).filter(i=>!N[i].k);if(!l.length)return;
+  if(!N['old-b']){put('old-b',{k:'b',p:null,o:nextO(books()),t:'예전 노트'});put('old-c',{k:'c',p:'old-b',o:1,t:'예전 노트'});put('old-s',{k:'s',p:'old-c',o:1,t:'옮겨 온 페이지'})}
+  for(const i of l){const n=N[i],o=nextO(kids('old-s'));N[i]={};put(i,{k:'i',p:'old-s',o,type:'참고',t:n.sec||n.q||'',body:[n.book,n.q,n.def,n.thm,n.pf,n.ask].filter(Boolean).join('\n\n'),ex:'',iv:n.iv||1,due:n.due||day(1)})}
+}
+
+addEventListener('load',()=>{render();if(cur)label()});
+(async()=>{if(APP)return;try{store=await window.claude.use('assets');if(nav.v==='pdf')render()}catch{}})();
+window.claude?.hot?.snapshot?.(()=>({nav,from,queue,cur,fresh,form:cur?['type','t','body','ex'].map(f=>$('f-'+f).value):null}));
+let back=null;const boot=d=>{back=d?.nav?d:null};
+if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
+function restore(b){
+  queue=b.queue||[];
+  if(b.nav.v==='edit'&&(N[b.cur]||N[b.fresh?.p])){nav=b.from||nav;if(N[b.cur])edit(b.cur);else{edit(null,b.fresh.p,b.fresh.type);cur=b.cur}
+    ['type','t','body','ex'].forEach((f,i)=>$('f-'+f).value=b.form[i]);label()}
+  else if(b.nav.v==='rev'&&N[b.nav.id])card2(b.nav.id);
+  else if(N[b.nav.id]&&b.nav.v!=='edit')nav=b.nav;
+}
+const fail=()=>{if(!loaded&&$('eh')){$('eh').textContent='저장소에 연결하지 못했어요';$('ep').textContent=APP?'인터넷 연결을 확인하고 앱을 다시 열어 주세요. 저장된 노트는 그대로 있어요.':'Claude에 로그인했는지 확인하고 페이지를 다시 열어 주세요. 저장된 노트는 그대로 있어요.'}};
+const wait=setTimeout(fail,10000);
+// Both stores hand over the same thing: a collection of documents and a way to reach one of them.
+let off=null;
+function listen(c,one){
+  col=one;
+  off=c.onSnapshot(s=>{
+    const m={};s.docs.forEach(d=>{m[d.id]={...d.data()}});
+    for(const i in{...dirty,...busy})if(dirty[i]||busy[i]){if(N[i])m[i]=N[i];else delete m[i]}
+    if(!loaded&&s.metadata?.fromCache&&!(APP&&(s.docs.length||!navigator.onLine)))return;
+    N=m;
+    if(!loaded){
+      loaded=true;clearTimeout(wait);
+      const ds=drafts();for(const i in ds)if(!N[i]||ds[i].upd>(N[i].upd||0)){N[i]=ds[i];save(i)}else setDraft(i);
+      old();if(back)restore(back);
+    }
+    render();
+  },fail);
+}
+(async()=>{
+  if(APP)return;
+  try{
+    const[db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    const id=await user?.id();if(!db||!id)return fail();
+    listen(db.collection('data/users/'+id),i=>db.doc('data/users/'+id+'/'+i));
+  }catch{fail()}
+})();
+if(APP)(async()=>{
+  const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)}),V='https://www.gstatic.com/firebasejs/10.12.2/';
+  try{
+    await js(V+'firebase-app-compat.js');await Promise.all([js(V+'firebase-auth-compat.js'),js(V+'firebase-firestore-compat.js')]);
+    firebase.initializeApp(window.FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
+    fs.settings({ignoreUndefinedProperties:true,merge:true});try{await fs.enablePersistence({synchronizeTabs:true})}catch{}
+    const oops=e=>toast('로그인하지 못했어요: '+(e.code||e.message)),enter=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(p);else if(!/closed|cancelled/.test(e.code||''))oops(e)}};
+    auth.getRedirectResult().catch(oops);
+    $('lout').onclick=()=>{$('dlg').close();auth.signOut()};
+    auth.onAuthStateChanged(u=>{
+      off?.();off=col=null;N={};loaded=false;nav={v:'home',id:null};clearTimeout(wait);$('acct').hidden=!u;$('who').textContent=u?.email||'';
+      if(!u){render();head(null,'전공책 정리 노트','배울 분야마다 노트를 하나씩 만드세요.');$('page').replaceChildren(blank('구글 계정으로 시작하세요','노트가 계정에 저장돼서 휴대폰과 컴퓨터에서 이어 쓸 수 있어요.',btn('Google로 로그인',enter,'main')));return}
+      $('page').replaceChildren(blank('불러오는 중',''));
+      const P='data/users/'+u.uid+'/lists/mathnotes';
+      // A write waits for the server only a moment: offline it is kept on the phone and sent later.
+      const quick=p=>{p.catch(e=>toast('저장하지 못했어요: '+(e.code||e.message)));return navigator.onLine?Promise.race([p,new Promise(r=>setTimeout(r,4000))]):Promise.resolve()};
+      listen(fs.collection(P),i=>({set:v=>quick(fs.doc(P+'/'+i).set(v)),delete:()=>quick(fs.doc(P+'/'+i).delete())}));
+    });
+  }catch{fail()}
+})();
+}
+</script>
+<script>
+if('serviceWorker'in navigator&&location.protocol!=='file:'){
+  const had=!!navigator.serviceWorker.controller;let re=false;
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!re&&document.getElementById('edit').hidden&&!document.querySelector('dialog[open]')){re=true;location.reload()}});
+}
+</script>
+</body>
+</html>
