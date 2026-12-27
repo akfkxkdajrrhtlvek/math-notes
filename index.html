@@ -127,17 +127,17 @@ header button.main{background:var(--on);color:var(--under,#fff)}
 </main>
 <style>
 dialog{width:min(440px,calc(100vw - 32px));border:1.5px solid var(--ink);border-radius:8px;padding:20px;background:var(--bg);color:var(--ink)}
-#dcol p{margin:16px 0 6px;font-weight:600}.sw{display:flex;flex-wrap:wrap;gap:8px}
+#dcol p,#dbk p{margin:16px 0 6px;font-weight:600}.sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button,.sw label{width:44px;height:44px;min-height:0;padding:0;margin:0;border:1px solid var(--line);border-radius:50%;position:relative}.sw [aria-checked=true]{outline:3px solid var(--ink);outline-offset:2px}
 .sw .word{width:auto;padding:0 14px;border-radius:22px;font-size:15px}.sw label{display:grid;place-items:center;font-size:24px;font-weight:400;line-height:1;cursor:pointer}.sw input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer}.sw label:focus-within{outline:3px solid #2f6fed;outline-offset:2px}
 #df .stick{position:sticky;bottom:-20px;background:var(--bg);padding-block:10px;margin-bottom:-10px;z-index:1}#dlg{max-height:90vh}
 dialog::backdrop{background:#17150c99}
 dialog label{display:block;font-size:20px;font-weight:700;margin-bottom:10px}
-dialog .row{margin-top:14px}dialog .bk{margin-top:0}#dmore{border-top:1px solid var(--line);padding-top:14px}
+dialog .row{margin-top:14px}dialog .pickf{display:grid;place-items:center;position:relative;min-height:48px;margin:0;border:1.5px solid var(--ink);border-radius:6px;font-size:16px;font-weight:600}.pickf input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}.pickf:focus-within{outline:3px solid var(--foc,#2f6fed);outline-offset:2px}dialog .bk{margin-top:0}#dmore{border-top:1px solid var(--line);padding-top:14px}
 #toast{position:fixed;inset:auto 16px 20px;max-width:480px;margin:auto;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px;border-radius:6px;background:var(--ink);color:var(--bg)}
 #toast button{border-color:currentColor}
 </style>
-<dialog id="dlg"><form id="df"><label for="dt" id="dl"></label><input type="text" id="dt" autocomplete="off"><div id="dcol"><div id="dc1"><p>노트 색</p><div class="sw" id="s-col" role="radiogroup" aria-label="노트 색"></div></div><p id="dc2">위쪽 창 색</p><div class="sw" id="s-bar" role="radiogroup" aria-label="위쪽 창 색"></div><p id="dc3"></p><div class="sw" id="s-in" role="radiogroup" aria-labelledby="dc3"></div><div id="dset"><p id="dc4">글 쓰는 칸 색</p><div class="sw" id="s-inp" role="radiogroup" aria-labelledby="dc4"></div><p id="dc5">쓰고 있는 칸의 테두리 색</p><div class="sw" id="s-foc" role="radiogroup" aria-labelledby="dc5"></div><p>백업</p><div class="row bk"><button type="button" id="bout">노트 전체 복사</button><button type="button" id="bin">붙여넣어 가져오기</button></div><div id="acct" hidden><p>계정</p><div class="row bk"><span class="small" id="who"></span><button type="button" id="lout">로그아웃</button></div></div></div></div>
+<dialog id="dlg"><form id="df"><label for="dt" id="dl"></label><input type="text" id="dt" autocomplete="off"><div id="dbk"><p>노트 옮기기</p><div class="row bk"><button type="button" id="bout">노트 전체 복사</button><button type="button" id="bin">노트 가져오기</button></div><div id="acct" hidden><p>계정</p><div class="row bk"><span class="small" id="who"></span><button type="button" id="lout">로그아웃</button></div></div></div><div id="dcol"><div id="dc1"><p>노트 색</p><div class="sw" id="s-col" role="radiogroup" aria-label="노트 색"></div></div><p id="dc2">위쪽 창 색</p><div class="sw" id="s-bar" role="radiogroup" aria-label="위쪽 창 색"></div><p id="dc3"></p><div class="sw" id="s-in" role="radiogroup" aria-labelledby="dc3"></div><div id="dset"><p id="dc4">글 쓰는 칸 색</p><div class="sw" id="s-inp" role="radiogroup" aria-labelledby="dc4"></div><p id="dc5">쓰고 있는 칸의 테두리 색</p><div class="sw" id="s-foc" role="radiogroup" aria-labelledby="dc5"></div></div></div>
 <div class="row stick"><button class="main" type="submit">저장</button><button type="button" id="dx">취소</button></div>
 <div class="row" id="dmore"><button type="button" id="dup">위로</button><button type="button" id="ddn">아래로</button><button type="button" id="ddel">삭제</button></div></form></dialog>
 <style>
@@ -151,7 +151,8 @@ dialog .row{margin-top:14px}dialog .bk{margin-top:0}#dmore{border-top:1px solid 
 </style>
 <dialog id="pk" aria-label="언급한 내용"><p class="small" id="pw"></p><div id="pc"></div><div class="row"><button type="button" class="main" id="pz">닫기</button><button type="button" id="pr">← 뒤로</button><button type="button" id="pg">이 페이지로 가기</button></div></dialog>
 <dialog id="mk"><h2>어느 페이지를 언급할까요?</h2><input type="search" id="mq" placeholder="이름이나 내용으로 찾기" aria-label="페이지 찾기"><div class="rows" id="ml"></div><div class="row"><button type="button" id="mx">취소</button></div></dialog>
-<dialog id="im"><h2 style="margin:0 0 6px;font-size:22px">노트 가져오기</h2><p class="small" style="margin:0 0 10px">"노트 전체 복사"로 복사한 내용을 붙여넣으세요. 지금 있는 노트는 지워지지 않아요.</p><textarea id="it" rows="6" aria-label="백업 내용"></textarea><p class="small" id="ie" role="status"></p><div class="row"><button type="button" class="main" id="ig">가져오기</button><button type="button" id="ix">취소</button></div></dialog>
+<dialog id="im"><h2 style="margin:0 0 6px;font-size:22px">노트 가져오기</h2><p class="small" style="margin:0 0 10px">지금 있는 노트는 지워지지 않아요.</p><label class="pickf" for="if">백업 파일 고르기<input type="file" id="if" accept=".json,.txt,application/json,text/plain"></label><p class="small" style="margin:14px 0 6px">또는 복사한 내용을 여기에 붙여넣으세요.</p><textarea id="it" rows="5" aria-label="백업 내용"></textarea><p id="ie" role="status" style="margin:8px 0 0"></p><div class="row"><button type="button" class="main" id="ig">가져오기</button><button type="button" id="ix">닫기</button></div></dialog>
+<dialog id="ox"><h2 style="margin:0 0 6px;font-size:22px">직접 복사해 주세요</h2><p class="small" style="margin:0 0 10px">이 화면에서는 자동 복사가 막혀 있어요. 아래 글을 길게 눌러 전체 선택하고 복사하세요.</p><textarea id="ot" rows="7" readonly aria-label="복사할 내용"></textarea><div class="row"><button type="button" class="main" id="oa">전체 선택</button><button type="button" id="oc">닫기</button></div></dialog>
 <div id="toast" role="status" hidden><span></span><button id="undo">되돌리기</button></div>
 
 <script defer crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -164,7 +165,7 @@ const TYPES={정의:['내 말로 풀면','예: 모든 $t$에서 $\\alpha\'(t)\\n
 const PROVE=['정리','보조정리','명제','따름정리','문제','질문'],LV={b:'노트',c:'장',s:'절'};
 const day=(n=0)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const h=(tag,p,...kids)=>{const e=Object.assign(document.createElement(tag),p);e.append(...kids.filter(x=>x!=null&&x!==''));return e};
-let col=null,N={},nav={v:'home',id:null},cur=null,fresh=null,queue=[],loaded=false,timer,tt,undo,ask=null,find='',last=$('f-body');
+let trouble='',col=null,N={},nav={v:'home',id:null},cur=null,fresh=null,queue=[],loaded=false,timer,tt,undo,ask=null,find='',last=$('f-body');
 const busy={},dirty={},KEY='mathnote-draft';
 const drafts=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 const setDraft=(id,v)=>{try{const d=drafts();if(v)d[id]=v;else delete d[id];localStorage.setItem(KEY,JSON.stringify(d))}catch{}};
@@ -177,7 +178,7 @@ async function save(id){
   try{
     while(dirty[id]){dirty[id]=false;if(N[id])await col(id).set({...N[id]});else await col(id).delete()}
     setDraft(id);if(cur===id)$('state').textContent='저장됨';
-  }catch{dirty[id]=true;if(cur===id)$('state').textContent='저장 실패';toast('저장하지 못했어요. 잠시 뒤 다시 시도할게요.');setTimeout(()=>save(id),8000)}
+  }catch(e){trouble=e?.code||e?.message||'오류';dirty[id]=true;if(cur===id)$('state').textContent='저장 실패';toast(`저장하지 못했어요 (${trouble}). 잠시 뒤 다시 시도할게요.`);setTimeout(()=>save(id),8000)}
   finally{busy[id]=false}
 }
 const put=(id,v)=>{N[id]={...N[id],...v,upd:Date.now()};setDraft(id,N[id]);save(id)};
@@ -386,7 +387,7 @@ function head(up,t,p,...b){$('up').hidden=!up;if(up){$('up').textContent='← '+
 function home(){
   const bs=books(),d=due(),rb=btn('오늘 복습 '+d.length,()=>{queue=due();next()});rb.disabled=!d.length;
   head(null,'전공책 정리 노트','배울 분야마다 노트를 하나씩 만드세요.',btn('새 노트 만들기',()=>name('b'),'main'),rb,btn('설정',()=>name('set',null,'settings')),btn('명령어 모음',()=>{$('cm').showModal();$('cm').scrollTop=0}));
-  if(!bs.length)return $('page').replaceChildren(blank('첫 노트를 만들어 보세요','예를 들어 미분기하학이라고 쓰고 저장하면 노트가 생겨요. 그 안에 장, 절, 페이지를 차례로 채우면 됩니다.'));
+  if(!bs.length)return $('page').replaceChildren(blank('첫 노트를 만들어 보세요','예를 들어 미분기하학이라고 쓰고 저장하면 노트가 생겨요. 그 안에 장, 절, 페이지를 차례로 채우면 됩니다.',btn('다른 곳에서 노트 가져오기',()=>$('bin').click())));
   const out=h('div'),q=h('input',{type:'search',id:'q',value:find,placeholder:'전체 검색 (예: 곡률, 질문)',ariaLabel:'전체 검색'});
   const fill=()=>{
     const s=find.trim().toLowerCase();
@@ -461,7 +462,7 @@ function sec(){
 // Name dialog: makes or renames a 노트, 장 or 절.
 function name(k,p,id){
   ask={k,p:p||null,id};$('dl').textContent=id?LV[k]+' 이름':'새 '+LV[k]+' 이름';$('dt').value=id&&N[id]?.t||'';
-  const set=k==='set',bk=k==='b';ask.col=okc(N[id]?.col);ask.bar=okc(N[id]?.bar);ask.blk=okc(N[id]?.blk);for(const f of['srch','inp','foc'])ask[f]=okc(N[id]?.[f]);if(set)$('dl').textContent='설정';$('dt').hidden=set;const ch=k==='c';$('dcol').hidden=!set&&!bk&&!ch;$('dset').hidden=!set;if(set){swatches('s-inp','inp','기본',PALE);swatches('s-foc','foc','기본')}$('dc2').textContent=set?'첫 화면 위쪽 창 색':'위쪽 창 색';$('dc1').hidden=!bk;$('dc2').hidden=!bk&&!set;$('s-bar').hidden=ch;$('dc3').textContent=set?'검색창 색':ch?'이 장의 절 목록 색':'절 목록 색';if(set||bk||ch)swatches('s-in',set?'srch':'blk',ch?'노트와 같게':'기본',PALE);if(bk)swatches('s-col','col','기본');if(set||bk)swatches('s-bar','bar',set?'기본':'노트와 같게');
+  const set=k==='set',bk=k==='b';ask.col=okc(N[id]?.col);ask.bar=okc(N[id]?.bar);ask.blk=okc(N[id]?.blk);for(const f of['srch','inp','foc'])ask[f]=okc(N[id]?.[f]);if(set)$('dl').textContent='설정';$('dt').hidden=set;const ch=k==='c';$('dcol').hidden=!set&&!bk&&!ch;$('dset').hidden=$('dbk').hidden=!set;if(set){swatches('s-inp','inp','기본',PALE);swatches('s-foc','foc','기본')}$('dc2').textContent=set?'첫 화면 위쪽 창 색':'위쪽 창 색';$('dc1').hidden=!bk;$('dc2').hidden=!bk&&!set;$('s-bar').hidden=ch;$('dc3').textContent=set?'검색창 색':ch?'이 장의 절 목록 색':'절 목록 색';if(set||bk||ch)swatches('s-in',set?'srch':'blk',ch?'노트와 같게':'기본',PALE);if(bk)swatches('s-col','col','기본');if(set||bk)swatches('s-bar','bar',set?'기본':'노트와 같게');
   $('dt').placeholder={b:'예: 미분기하학',c:'예: Curves',s:'예: Regular Curves; Arc Length'}[k]||'';$('dmore').hidden=!id||set;ends();$('dlg').showModal();if(!set)$('dt').focus();
 }
 const ends=()=>{if(ask?.id&&N[ask.id]?.t){const l=sibs(ask.id),i=l.indexOf(ask.id);$('dup').disabled=i<1;$('ddn').disabled=i===l.length-1}};
@@ -564,15 +565,27 @@ function link(i){
 }
 $('mq').oninput=choices;$('mx').onclick=()=>$('mk').close();
 // Backup: every document as text, to copy out of one place and paste into another.
-$('bout').onclick=()=>{const docs={};for(const i in N){const{pdf,...d}=N[i];docs[i]=d}navigator.clipboard.writeText(JSON.stringify({app:'mathnote',v:1,docs})).then(()=>toast('노트 전체를 복사했어요.'),()=>toast('이 화면에서는 복사할 수 없어요.'));$('dlg').close()};
-$('bin').onclick=()=>{$('dlg').close();$('it').value='';$('ie').textContent='';$('im').showModal()};$('ix').onclick=()=>$('im').close();
-$('ig').onclick=()=>{
-  let d;try{d=JSON.parse($('it').value.trim())}catch{}
-  if(d?.app!=='mathnote'||!d.docs||typeof d.docs!=='object')return $('ie').textContent='백업 내용이 아니에요. 처음부터 끝까지 복사했는지 확인해 주세요.';
-  let n=0;for(const[i,x]of Object.entries(d.docs)){if(!/^[\w-]{1,64}$/.test(i)||!x||!['b','c','s','i','set'].includes(x.k)||(N[i]&&(N[i].upd||0)>=(x.upd||0)))continue;
-    const c={};for(const[k,v]of Object.entries(x))if(['string','number','boolean'].includes(typeof v)||v===null)c[k]=v;if(c.k==='i'&&!TYPES[c.type])c.type='참고';N[i]={...c,...(N[i]?.pdf?{pdf:N[i].pdf}:{})};setDraft(i,N[i]);save(i);if(c.k!=='set')n++}
-  $('im').close();render();toast(n?`${n}개를 가져왔어요.`:'새로 가져올 내용이 없어요.');
-};
+const backup=()=>{const docs={};for(const i in N){const{pdf,...d}=N[i];docs[i]=d}return JSON.stringify({app:'mathnote',v:1,docs})};
+const byHand=t=>{$('ot').value=t;$('ox').showModal();$('ot').focus();$('ot').select()};
+$('bout').onclick=()=>{const t=backup();$('dlg').close();try{navigator.clipboard.writeText(t).then(()=>toast('노트 전체를 복사했어요.'),()=>byHand(t))}catch{byHand(t)}};
+$('oa').onclick=()=>{$('ot').focus();$('ot').setSelectionRange(0,$('ot').value.length)};$('oc').onclick=()=>$('ox').close();
+$('bin').onclick=()=>{$('dlg').close();$('it').value='';$('if').value='';$('ie').textContent='';$('ig').disabled=false;$('im').showModal()};$('ix').onclick=()=>$('im').close();
+$('if').onchange=async()=>{const f=$('if').files[0];if(f)bring(await f.text())};$('ig').onclick=()=>bring($('it').value);
+async function bring(t){
+  const say=x=>$('ie').textContent=x;if(!t.trim())return say('파일을 고르거나 내용을 붙여넣어 주세요.');
+  // phones may add words around the text or curl its quotes on the way
+  const cut=t.slice(t.indexOf('{'),t.lastIndexOf('}')+1);let d;for(const x of[t.trim(),cut,cut.replace(/[“”]/g,'"')])try{d=JSON.parse(x);break}catch{}
+  if(!d)return say(/"?mathnote/.test(t)?'내용이 중간에 잘렸어요. 백업 파일로 가져와 주세요.':'백업 내용이 아니에요. "노트 전체 복사"로 복사한 것인지 확인해 주세요.');
+  if(d.app!=='mathnote'||!d.docs||typeof d.docs!=='object')return say('이 앱의 백업이 아니에요.');
+  if(!loaded)return say('아직 저장소에 연결되지 않아서 가져올 수 없어요. 앱을 다시 열어 주세요.');
+  let n=0;const did=[];for(const[i,x]of Object.entries(d.docs)){if(!/^[\w-]{1,64}$/.test(i)||!x||!['b','c','s','i','set'].includes(x.k)||(N[i]&&(N[i].upd||0)>=(x.upd||0)))continue;
+    const c={};for(const[k,v]of Object.entries(x))if(['string','number','boolean'].includes(typeof v)||v===null)c[k]=v;if(c.k==='i'&&!TYPES[c.type])c.type='참고';N[i]={...c,...(N[i]?.pdf?{pdf:N[i].pdf}:{})};setDraft(i,N[i]);did.push(i);if(c.k!=='set')n++}
+  if(!did.length)return say('이미 모두 들어 있어요.');
+  for(const i of did)dirty[i]=true; // so that a snapshot arriving between two writes drops none of them
+  $('ig').disabled=true;say('저장하는 중');render();trouble='';await Promise.all(did.map(save));$('ig').disabled=false;
+  if(trouble||did.some(i=>dirty[i]))return say(`화면에는 가져왔지만 저장이 막혔어요 (${trouble||'연결 문제'}). 이 문구를 Claude에게 보내 주세요.`);
+  $('im').close();go('home');toast(n?`${n}개를 가져와서 저장했어요.`:'설정을 가져왔어요.');
+}
 const drop=t=>{const el=last.id==='f-t'?$('f-body'):last,v=el.value,p=el.selectionStart??v.length,q=el.selectionEnd??p,a=p&&v[p-1]!=='\n'?'\n':'',z=q<v.length&&v[q]!=='\n'?'\n':'';el.focus();el.setRangeText(a+t+z,p,q,'end');const k=p+a.length+t.length-(t.endsWith('{}')?1:0);el.setSelectionRange(k,k);input()};
 $('cl').append(...CMDS.flatMap(([t,p,l])=>[h('h3',{},t),p?h('p',{className:'small'},p):null,...l.map(([c,d])=>h('button',{type:'button',onclick:()=>{$('cm').close();if(nav.v==='edit')drop(c);else navigator.clipboard.writeText(c).then(()=>toast('명령어를 복사했어요.'),()=>{})}},h('code',{},c),h('span',{},d)))].filter(Boolean)));
 $('cx').onclick=()=>$('cm').close();document.addEventListener('click',e=>{if(e.target.closest('[data-cm]')){$('cm').showModal();$('cm').scrollTop=0}});
@@ -619,7 +632,8 @@ function restore(b){
   else if(b.nav.v==='rev'&&N[b.nav.id])card2(b.nav.id);
   else if(N[b.nav.id]&&b.nav.v!=='edit')nav=b.nav;
 }
-const fail=()=>{if(!loaded&&$('eh')){$('eh').textContent='저장소에 연결하지 못했어요';$('ep').textContent=APP?'인터넷 연결을 확인하고 앱을 다시 열어 주세요. 저장된 노트는 그대로 있어요.':'Claude에 로그인했는지 확인하고 페이지를 다시 열어 주세요. 저장된 노트는 그대로 있어요.'}};
+const fail=e=>{if(loaded)return;const c=e?.code||'',no=/permission/.test(c);
+  $('page').replaceChildren(blank(no?'저장소가 접근을 막았어요':'저장소에 연결하지 못했어요',(no?'Firebase의 저장 규칙을 고쳐야 해요. 이 문구를 Claude에게 보내 주세요: ':APP?'인터넷 연결을 확인하고 다시 열어 주세요. 저장된 노트는 그대로 있어요. ':'Claude에 로그인했는지 확인하고 다시 열어 주세요. 저장된 노트는 그대로 있어요. ')+c,APP?btn('다시 열기',()=>location.reload(),'main'):null))};
 const wait=setTimeout(fail,10000);
 // Both stores hand over the same thing: a collection of documents and a way to reach one of them.
 let off=null;
@@ -661,10 +675,11 @@ if(APP)(async()=>{
       $('page').replaceChildren(blank('불러오는 중',''));
       const P='data/users/'+u.uid+'/lists/mathnotes';
       // A write waits for the server only a moment: offline it is kept on the phone and sent later.
-      const quick=p=>{p.catch(e=>toast('저장하지 못했어요: '+(e.code||e.message)));return navigator.onLine?Promise.race([p,new Promise(r=>setTimeout(r,4000))]):Promise.resolve()};
+      const quick=p=>{p.catch(e=>{trouble=e.code||e.message;toast('저장하지 못했어요: '+trouble)});return navigator.onLine?Promise.race([p,new Promise(r=>setTimeout(r,4000))]):Promise.resolve()};
+      setTimeout(()=>{if(!loaded&&auth.currentUser===u)fail({code:'timeout'})},15000);
       listen(fs.collection(P),i=>({set:v=>quick(fs.doc(P+'/'+i).set(v)),delete:()=>quick(fs.doc(P+'/'+i).delete())}));
     });
-  }catch{fail()}
+  }catch(e){fail(e)}
 })();
 }
 </script>
