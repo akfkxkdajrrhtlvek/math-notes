@@ -633,13 +633,14 @@ function restore(b){
   else if(N[b.nav.id]&&b.nav.v!=='edit')nav=b.nav;
 }
 const fail=e=>{if(loaded)return;const c=e?.code||'',no=/permission/.test(c);
-  $('page').replaceChildren(blank(no?'저장소가 접근을 막았어요':'저장소에 연결하지 못했어요',(no?'Firebase의 저장 규칙을 고쳐야 해요. 이 문구를 Claude에게 보내 주세요: ':APP?'인터넷 연결을 확인하고 다시 열어 주세요. 저장된 노트는 그대로 있어요. ':'Claude에 로그인했는지 확인하고 다시 열어 주세요. 저장된 노트는 그대로 있어요. ')+c,APP?btn('다시 열기',()=>location.reload(),'main'):null))};
-const wait=setTimeout(fail,10000);
+  $('page').replaceChildren(blank(no?'저장소가 접근을 막았어요':'저장소에 연결하지 못했어요',(no?'Firebase의 저장 규칙을 고쳐야 해요. 이 문구를 Claude에게 보내 주세요: ':APP?(navigator.onLine?'인터넷은 되는데 저장소가 답하지 않아요. 다시 열어 보고, 계속 이러면 이 문구를 Claude에게 보내 주세요: ':'인터넷이 끊겨 있어요. 연결한 뒤 다시 열어 주세요. '):'Claude에 로그인했는지 확인하고 다시 열어 주세요. 저장된 노트는 그대로 있어요. ')+c,APP?btn('다시 열기',()=>location.reload(),'main'):null))};
+const wait=setTimeout(()=>fail({code:APP?'start':''}),APP?20000:10000);
 // Both stores hand over the same thing: a collection of documents and a way to reach one of them.
 let off=null;
 function listen(c,one){
   col=one;
-  off=c.onSnapshot(s=>{
+  // the app also wants to hear that an empty answer has been confirmed by the server
+  off=c.onSnapshot(...(APP?[{includeMetadataChanges:true}]:[]),s=>{
     const m={};s.docs.forEach(d=>{m[d.id]={...d.data()}});
     for(const i in{...dirty,...busy})if(dirty[i]||busy[i]){if(N[i])m[i]=N[i];else delete m[i]}
     if(!loaded&&s.metadata?.fromCache&&!(APP&&(s.docs.length||!navigator.onLine)))return;
@@ -661,23 +662,38 @@ function listen(c,one){
   }catch{fail()}
 })();
 if(APP)(async()=>{
-  const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=no;document.head.append(e)}),V='https://www.gstatic.com/firebasejs/10.12.2/';
+  const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no({code:'script '+u.split('/').pop()});document.head.append(e)}),V='https://www.gstatic.com/firebasejs/10.12.2/',CF=window.FIREBASE_CONFIG;
   try{
     await js(V+'firebase-app-compat.js');await Promise.all([js(V+'firebase-auth-compat.js'),js(V+'firebase-firestore-compat.js')]);
-    firebase.initializeApp(window.FIREBASE_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
-    fs.settings({ignoreUndefinedProperties:true,merge:true});try{await fs.enablePersistence({synchronizeTabs:true})}catch{}
+    // An instance of its own: the planner on the same address keeps its store under the default name, and the two would wait for each other.
+    const app=firebase.initializeApp(CF,'mathnotes'),auth=app.auth();
+    let plain=null;const main=app.firestore();main.settings({ignoreUndefinedProperties:true,merge:true});
+    const kept=main.enablePersistence({synchronizeTabs:true}).then(()=>true,()=>true);
+    // Second way in, for phones where the first one gets no answer: no store on the phone, ordinary requests instead of a stream.
+    const second=async u=>{if(!plain){const a=firebase.initializeApp(CF,'mathnotes-plain');await a.auth().setPersistence('none');plain={a,fs:a.firestore()};plain.fs.settings({ignoreUndefinedProperties:true,experimentalForceLongPolling:true,merge:true})}await plain.a.auth().updateCurrentUser(u);return plain.fs};
     const oops=e=>toast('로그인하지 못했어요: '+(e.code||e.message)),enter=async()=>{const p=new firebase.auth.GoogleAuthProvider();try{await auth.signInWithPopup(p)}catch(e){if(/popup-blocked|operation-not-supported/.test(e.code||''))auth.signInWithRedirect(p);else if(!/closed|cancelled/.test(e.code||''))oops(e)}};
     auth.getRedirectResult().catch(oops);
     $('lout').onclick=()=>{$('dlg').close();auth.signOut()};
-    auth.onAuthStateChanged(u=>{
-      off?.();off=col=null;N={};loaded=false;nav={v:'home',id:null};clearTimeout(wait);$('acct').hidden=!u;$('who').textContent=u?.email||'';
-      if(!u){render();head(null,'전공책 정리 노트','배울 분야마다 노트를 하나씩 만드세요.');$('page').replaceChildren(blank('구글 계정으로 시작하세요','노트가 계정에 저장돼서 휴대폰과 컴퓨터에서 이어 쓸 수 있어요.',btn('Google로 로그인',enter,'main')));return}
+    let turn=0;
+    auth.onAuthStateChanged(async u=>{
+      const me=++turn;off?.();off=col=null;N={};loaded=false;nav={v:'home',id:null};clearTimeout(wait);$('acct').hidden=!u;$('who').textContent=u?.email||'';
+      if(!u){
+        // once: someone already signed in here under the old name, or in the planner, does not have to sign in again
+        let first=false;try{first=!localStorage.getItem('mathnotes-moved');localStorage.setItem('mathnotes-moved','1')}catch{}
+        if(first)try{const d=firebase.initializeApp(CF).auth(),o=await new Promise(ok=>{const x=d.onAuthStateChanged(v=>{x();ok(v)});setTimeout(()=>ok(null),3000)});if(me!==turn)return;if(o){await auth.updateCurrentUser(o);return}}catch{}
+        if(me!==turn)return;
+        render();head(null,'전공책 정리 노트','배울 분야마다 노트를 하나씩 만드세요.');$('page').replaceChildren(blank('구글 계정으로 시작하세요','노트가 계정에 저장돼서 휴대폰과 컴퓨터에서 이어 쓸 수 있어요.',btn('Google로 로그인',enter,'main')));return}
       $('page').replaceChildren(blank('불러오는 중',''));
       const P='data/users/'+u.uid+'/lists/mathnotes';
-      // A write waits for the server only a moment: offline it is kept on the phone and sent later.
-      const quick=p=>{p.catch(e=>{trouble=e.code||e.message;toast('저장하지 못했어요: '+trouble)});return navigator.onLine?Promise.race([p,new Promise(r=>setTimeout(r,4000))]):Promise.resolve()};
-      setTimeout(()=>{if(!loaded&&auth.currentUser===u)fail({code:'timeout'})},15000);
-      listen(fs.collection(P),i=>({set:v=>quick(fs.doc(P+'/'+i).set(v)),delete:()=>quick(fs.doc(P+'/'+i).delete())}));
+      const start=(fs,keeps)=>{
+        // A write waits for the server only a moment when the phone keeps it anyway and sends it later.
+        const quick=p=>{p.catch(e=>{trouble=e.code||e.message;toast('저장하지 못했어요: '+trouble)});return !keeps?p:navigator.onLine?Promise.race([p,new Promise(r=>setTimeout(r,4000))]):Promise.resolve()};
+        off?.();listen(fs.collection(P),i=>({set:v=>quick(fs.doc(P+'/'+i).set(v)),delete:()=>quick(fs.doc(P+'/'+i).delete())}))};
+      const ready=await Promise.race([kept,new Promise(k=>setTimeout(()=>k(false),5000))]);if(me!==turn)return;
+      if(ready)start(main,true);
+      setTimeout(async()=>{if(me!==turn||loaded||!navigator.onLine)return;
+        try{const fs=await second(u);if(me!==turn||loaded)return;start(fs,false);setTimeout(()=>{if(me===turn&&!loaded)fail({code:'timeout'})},15000)}catch(e){fail(e)}},ready?9000:0);
+      if(!navigator.onLine)setTimeout(()=>{if(me===turn&&!loaded)fail({code:'offline'})},4000);
     });
   }catch(e){fail(e)}
 })();
